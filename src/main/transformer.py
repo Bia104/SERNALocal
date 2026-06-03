@@ -1,36 +1,56 @@
 import os
 import json
 import subprocess
+import tempfile
 
+jar_path = "../utils/SERNAlign.jar"
 
 ### Transforms .db structures into a List[int]
-def transform_db(jar_path: str, folder_path: str, results_path: str):
+def transform_db_structures(structures: dict[str, str], results_path: str):
+    results: dict[str, str] = {}
+
+    for name,structure in structures.items():
+        results[name] = transform_single_db(structure)
+        print(f"Processed {name} successfully")
+
+    with open(results_path, "w") as f:
+        json.dump(results, f, indent=4)
+
+
+
+def transform_db_folder(folder_path: str, results_path: str):
     results: dict[str, str] = {}
 
     for file_name in os.listdir(folder_path):
         if file_name.endswith(".db"):
             file_path = os.path.join(folder_path, file_name)
 
-            try:
-                process = subprocess.run(
-                    ["java", "-jar", jar_path, "-s", file_path],
-                    capture_output=True,
-                    text=True
-                )
+            process = subprocess.run(
+                ["java", "-jar", jar_path, "-s", file_path],
+                capture_output=True,
+                text=True
+            )
 
-                results[file_name] = process.stdout.strip()
+            results[file_name] = process.stdout.strip()
 
-                print(f"Processed {file_name} successfully.")
-
-            except Exception as e:
-                results[file_name] = {
-                    "error": str(e)
-                }
+            print(f"Processed {file_name} successfully.")
 
     with open(results_path, "w") as f:
         json.dump(results, f, indent=4)
 
     print(f"Parsing completed. Results saved in {results_path}")
+
+
+def transform_single_db(structure: str) -> list[int]:
+    with tempfile.NamedTemporaryFile(mode="w", delete=True, suffix=".txt") as f:
+        f.write(structure)
+        f.flush()
+
+        return subprocess.run([
+            "java", "-jar", jar_path, "-s", f.name],
+                    capture_output=True,
+                    text=True).stdout.strip()
+
 
 
 ### When 1+ Concatenations are present the sequence is split
@@ -42,9 +62,6 @@ def divide(molecule: list[int], x: int) -> list[list[int]]:
 
     if n != 1:
         rebase(molecule, n-1)
-
-#    if  molecule[0] != n:
-#        rebase(molecule, max(molecule)-1)
 
     n = 1
 
@@ -76,6 +93,7 @@ def divide(molecule: list[int], x: int) -> list[list[int]]:
 def rebase(molecule: list[int], n: int):
     for i in range(len(molecule)):
         molecule[i] = molecule[i] - n if molecule[i] > n else molecule[i]
+
 
 def find_lowest_num(molecule: list[int]) -> int:
     lowest = molecule[0]

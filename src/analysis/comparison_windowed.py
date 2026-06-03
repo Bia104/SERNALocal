@@ -15,17 +15,17 @@ for f in filelist:
     os.remove(os.path.join(f"{path}", f))
 
 
-# Comparing the sequences below with the 5S_CRW2 sequences
+# Comparing the sequences below with the 5S_CRW2.json sequences
 test_sequences: list[list[int]] = [
     [1, 1, 1, 1, 1],
     [1, 2, 1, 1, 1],
     [1, 3, 5, 1, 8]
 ]
 
-with open("../utils/parsed_structures/5S_CRW2", "r") as f:
+with open("../utils/parsed_structures/5S_CRW2.json", "r") as f:
     CRW2 = json.load(f)
 
-with open("../utils/parsed_structures/5S_PDB_PK", "r") as f:
+with open("../utils/parsed_structures/5S_PDB_PK.json", "r") as f:
     PDB_PK = json.load(f)
 
 
