@@ -19,7 +19,7 @@ def parse(mol: str = struct_name[0]):
     if not os.path.exists(results_path):
         os.makedirs(results_path)
 
-    if not os.path.exists(f"{results_path}/{mol}"):
+    if not os.path.exists(f"{results_path}/{mol}.json"):
         transformer.transform_db_folder(f"{folder_path}/structures/{mol}", f"{results_path}/{mol}.json")
 
 

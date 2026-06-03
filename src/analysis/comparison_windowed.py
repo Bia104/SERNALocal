@@ -22,10 +22,10 @@ test_sequences: list[list[int]] = [
     [1, 3, 5, 1, 8]
 ]
 
-with open("../utils/parsed_structures/5S_CRW2.json", "r") as f:
+with open("../utils/parsed_structures/5S_PKF.json", "r") as f:
     CRW2 = json.load(f)
 
-with open("../utils/parsed_structures/5S_PDB_PK.json", "r") as f:
+with open("../utils/parsed_structures/5S_PK.json", "r") as f:
     PDB_PK = json.load(f)
 
 
