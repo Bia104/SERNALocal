@@ -26,10 +26,10 @@ def compute(window: int, mol: list[int], seq: list[int], jump: int = 0) -> list[
 
         for j in range(len(new_mol)):
             res.append({
-                "window_num": f"Window {i} Division {j}",
                 "reference_sequence": new_mol[j],
                 "test_sequence": seq,
-                "local_sim": distance_algorithms.serna_local_similarity(new_mol[j], seq).distance
+                "local_sim_percentage": distance_algorithms.serna_local_similarity(new_mol[j], seq).distance /
+                                        min(len(new_mol[j]), len(seq))
             })
 
         i += 1
@@ -41,10 +41,11 @@ def compute(window: int, mol: list[int], seq: list[int], jump: int = 0) -> list[
 
         for j in range(len(mol)):
             res.append({
-                "window_num": f"Window {i} Division {j}",
                 "reference_sequence": mol[j],
                 "test_sequence": seq,
-                "local_sim": distance_algorithms.serna_local_similarity(seq, mol[j]).distance
+                "local_sim_percentage": distance_algorithms.serna_local_similarity(mol[j],seq).distance /
+                                        min(len(mol[j]), len(seq))
             })
 
+    res.append({})
     return res

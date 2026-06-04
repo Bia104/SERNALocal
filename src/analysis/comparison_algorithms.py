@@ -75,13 +75,13 @@ def iteration(i, sub: bool) -> pd.DataFrame:
 
 
 results = []
-iteration(CRW2.items(), False).to_csv(f"{path}crw_alg_comp.csv", index=False)
+iteration(CRW2.items(), False).to_csv(f"{path}PKF_full.csv", index=False)
 
 results = []
-iteration(PDB_PK.items(), False).to_csv(f"{path}db_alg_comp.csv", index=False)
+iteration(PDB_PK.items(), False).to_csv(f"{path}PK_full.csv", index=False)
 
 results = []
-iteration(CRW2.items(), True).to_csv(f"{path}crw_divided_alg_comp.csv", index=False)
+iteration(CRW2.items(), True).to_csv(f"{path}PKF_divided.csv", index=False)
 
 results = []
-iteration(PDB_PK.items(), True).to_csv(f"{path}pdb_divided_alg_comp.csv", index=False)
+iteration(PDB_PK.items(), True).to_csv(f"{path}PK_divided.csv", index=False)

@@ -46,8 +46,9 @@ def iterate(items, i: bool):
 
 
 
-pd.DataFrame(iterate(CRW2.items(), False)).to_csv(f"{path}fixed_CRW.csv", index=False)
-pd.DataFrame(iterate(CRW2.items(), True)).to_csv(f"{path}mobile_CRW.csv", index=False)
-pd.DataFrame(iterate(PDB_PK.items(), True)).to_csv(f"{path}fixed_PDB.csv", index=False)
-pd.DataFrame(iterate(PDB_PK.items(), True)).to_csv(f"{path}mobile_PDB.csv", index=False)
+pd.DataFrame(iterate(CRW2.items(), False)).to_csv(f"{path}PKF_fixed.csv", index=False)
+pd.DataFrame(iterate(CRW2.items(), True)).to_csv(f"{path}PKF_mobile.csv", index=False)
+
+pd.DataFrame(iterate(PDB_PK.items(), True)).to_csv(f"{path}PK_fixed.csv", index=False)
+pd.DataFrame(iterate(PDB_PK.items(), True)).to_csv(f"{path}PK_mobile.csv", index=False)
 
