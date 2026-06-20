@@ -2,15 +2,15 @@ from src.main import distance_algorithms, transformer
 
 
 ### FIXED WINDOW
-def fixed_window_transform(sequence: list[int], molecule: list[int], padding: int) -> list[dict[str, str | list[int] | int]]:
-    window: int = len(sequence) + padding
-    return compute(window, molecule, sequence)
+def fixed_window_transform(molecule: list[int], test: list[int], padding: int) -> list[dict[str, str | list[int] | int]]:
+    window: int = len(test) + padding
+    return compute(window, molecule, test)
 
 
 ### MOBILE WINDOW
-def mobile_window_transform(sequence: list[int], molecule: list[int], jump: int) -> list[dict[str, str | list[int] | int]]:
-    window: int = len(sequence)
-    return compute(window, molecule, sequence, jump)
+def mobile_window_transform(molecule: list[int], test: list[int], jump: int) -> list[dict[str, str | list[int] | int]]:
+    window: int = len(test)
+    return compute(window, molecule, test, jump)
 
 
 ### SUPPORTING METHODS
@@ -26,9 +26,9 @@ def compute(window: int, mol: list[int], seq: list[int], jump: int = 0) -> list[
 
         for j in range(len(new_mol)):
             res.append({
-                "reference_sequence": new_mol[j],
-                "test_sequence": seq,
-                "local_sim_percentage": distance_algorithms.serna_local_similarity(new_mol[j], seq).distance /
+                "molecule": new_mol[j],
+                "test": seq,
+                "similarity_percentage": distance_algorithms.serna_local_similarity(new_mol[j], seq).distance /
                                         min(len(new_mol[j]), len(seq))
             })
 
@@ -41,9 +41,9 @@ def compute(window: int, mol: list[int], seq: list[int], jump: int = 0) -> list[
 
         for j in range(len(mol)):
             res.append({
-                "reference_sequence": mol[j],
-                "test_sequence": seq,
-                "local_sim_percentage": distance_algorithms.serna_local_similarity(mol[j],seq).distance /
+                "molecule": mol[j],
+                "test": seq,
+                "similarity_percentage": distance_algorithms.serna_local_similarity(mol[j],seq).distance /
                                         min(len(mol[j]), len(seq))
             })
 

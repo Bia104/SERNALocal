@@ -38,9 +38,9 @@ def iterate(items, i: bool):
             mol = json.loads(molecule)
 
             if i:
-                results.extend((windowed_algorithms.mobile_window_transform(test, mol, 3)))
+                results.extend((windowed_algorithms.mobile_window_transform(mol, test, 3)))
             else:
-                results.extend((windowed_algorithms.fixed_window_transform(test, mol, 1)))
+                results.extend((windowed_algorithms.fixed_window_transform(mol, test, 1)))
 
     return results
 
