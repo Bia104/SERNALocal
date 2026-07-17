@@ -92,7 +92,9 @@ def divide(molecule: list[int], x: int) -> list[list[int]]:
 
 def rebase(molecule: list[int], n: int):
     for i in range(len(molecule)):
-        molecule[i] = molecule[i] - n if molecule[i] > n else molecule[i]
+        molecule[i] = molecule[i] - n
+        if molecule[i] < 0:
+            molecule[i] = 1
 
 
 def find_lowest_num(molecule: list[int]) -> int:
