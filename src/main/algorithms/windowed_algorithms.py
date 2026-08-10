@@ -39,7 +39,7 @@ def fixed_window_transform(molecule: list[int], test: list[int], padding: int) -
     if padding < 0:
         raise ValueError(f"Padding must be positive, got {padding}")
 
-    window: int = len(test) - 1 + padding
+    window: int = min(len(test), len(molecule)) + padding
     return compute(window, molecule, test)
 
 
@@ -57,7 +57,7 @@ def mobile_window_transform(molecule: list[int], test: list[int], jump: int) -> 
     if jump <= 0:
         raise ValueError(f"Jump must be positive, got {jump}")
 
-    window: int = len(test) - 1
+    window: int = min(len(test), len(molecule))
     return compute(window, molecule, test, jump)
 
 
