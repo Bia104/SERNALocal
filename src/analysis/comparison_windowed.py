@@ -9,7 +9,7 @@ import os
 import json
 import pandas as pd
 
-from main.algorithms import windowed_algorithms
+from src.main.algorithms.windowed_algorithms import fixed_window_transform, mobile_window_transform
 
 
 path: str = "results/window_comp/"
@@ -57,10 +57,10 @@ def iterate(items, mobile: bool):
             mol: list[int] = json.loads(molecule) if isinstance(molecule, str) else molecule
 
             if mobile:
-                res: list[dict[str, list[int] | int]] = windowed_algorithms.mobile_window_transform(mol, test, 3)
+                res: list[dict[str, list[int] | int]] = mobile_window_transform(mol, test, 3)
 
             else:
-                res: list[dict[str, list[int] | int]] = windowed_algorithms.fixed_window_transform(mol, test, 1)
+                res: list[dict[str, list[int] | int]] = fixed_window_transform(mol, test, 1)
 
             # Trailing empty dict to represent end of current pair.
             res.append({})

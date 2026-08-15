@@ -16,7 +16,7 @@ Two windowing strategies are provided:
 from typing import List
 
 from src.main.algorithms.distance_algorithms import serna_local_similarity
-from src.main.serna_porting.rebase_test import rebase
+from src.main.serna_porting.structural_rebase import rebase
 
 
 ### FIXED WINDOW

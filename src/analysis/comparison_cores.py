@@ -11,7 +11,9 @@ import os
 import json
 import pandas
 
-from main.algorithms import distance_algorithms, windowed_algorithms
+from src.main.algorithms.distance_algorithms import serna_local_similarity
+from src.main.algorithms.windowed_algorithms import mobile_window_transform
+
 
 path: str = "results/cores_comp"
 
@@ -51,12 +53,12 @@ for name, molecule in cores_16S.items():
                 full_results.append({
                     "molecule": m,
                     "test": t,
-                    "similarity": distance_algorithms.serna_local_similarity(m, t).distance / len(t)
+                    "similarity": serna_local_similarity(m, t).distance / len(t)
                 })
 
             # All other references are handled as a sliding window comparison
             case _:
-                divided_results.extend(windowed_algorithms.mobile_window_transform(m, t, min(len(m), len(t)) // 2))
+                divided_results.extend(mobile_window_transform(m, t, min(len(m), len(t)) // 2))
 
     # Trailing empty dict to represent end of current molecule analysis.
     divided_results.append({})

@@ -8,7 +8,8 @@ import os
 
 from collections import Counter
 
-from main.serna_porting.structural_sequence import parse_dotbracket, build_structural_sequence
+from src.main.serna_porting.structural_sequence import parse_dotbracket, build_structural_sequence
+
 
 # Paths
 folder_path: str = "../../utils"

@@ -8,8 +8,8 @@ import json
 import os
 import pandas as pd
 
-from main.algorithms import distance_algorithms
-from main.serna_porting import rebase_test
+from src.main.algorithms.distance_algorithms import serna_edit_distance, serna_local_similarity, serna_global_similarity
+from src.main.serna_porting.structural_rebase import rebase
 
 
 path: str = "results/alg_comp/"
@@ -47,17 +47,17 @@ def compare(structure: list[int], results: list[dict[str, list[int] | float]]) -
     """
 
     for test in test_sequences:
-        edit_result = distance_algorithms.serna_edit_distance(
+        edit_result = serna_edit_distance(
             structure,
             test
         )
 
-        local_result = distance_algorithms.serna_local_similarity(
+        local_result = serna_local_similarity(
             structure,
             test
         )
 
-        global_result = distance_algorithms.serna_global_similarity(
+        global_result = serna_global_similarity(
             structure,
             test
         )
@@ -87,7 +87,7 @@ def iteration(i, sub: bool) -> list[dict[str, list[int] | float]]:
         if sub:
             # Create subsequences of 10 items each (or fewer).
             subsequences: list[list[int]] = [
-                rebase_test.rebase(sequence, start, min(start + 10, len(sequence) - 1))
+                rebase(sequence, start, min(start + 10, len(sequence) - 1))
                 for start in range(0, len(sequence), 10)
             ]
 
