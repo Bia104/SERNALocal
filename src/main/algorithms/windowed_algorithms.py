@@ -15,8 +15,8 @@ Two windowing strategies are provided:
 
 from typing import List
 
-from main.algorithms import distance_algorithms
-from main.serna_porting import rebase_test
+from src.main.algorithms.distance_algorithms import serna_local_similarity
+from src.main.serna_porting.rebase_test import rebase
 
 
 ### FIXED WINDOW
@@ -84,12 +84,12 @@ def compute(window: int, mol: list[int], seq: list[int], jump: int = 0) -> list[
             stop = True
 
         # Rebase the [k, x-1] slice of the molecule as its own window sequence.
-        new_mol: List[int] = rebase_test.rebase(mol, k, x - 1)
+        new_mol: List[int] = rebase(mol, k, x - 1)
 
         res.append({
             "molecule": new_mol,
             "test": seq,
-            "similarity": distance_algorithms.serna_local_similarity(new_mol, seq).distance /
+            "similarity": serna_local_similarity(new_mol, seq).distance /
                                      min(len(new_mol), len(seq))
         })
 

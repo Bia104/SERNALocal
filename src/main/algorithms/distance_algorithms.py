@@ -180,7 +180,7 @@ def print_alignment(alignment: AlignmentResult) -> None:
     """
     line1: str = ""
     line2: str = ""
-    for a, b in alignment:
+    for a, b in alignment.alignment:
         line1 += str(a) + " "
         line2 += str(b) + " "
     print("distance: " + str(alignment.distance))

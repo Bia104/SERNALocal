@@ -2,7 +2,7 @@
 Extracts a contiguous sub-range of bonds from either a bond list, an RNASecondaryStructure, or a dot-bracket string.
 """
 
-from main.serna_porting.structural_sequence import *
+from src.main.serna_porting.structural_sequence import *
 
 
 # Bracket pairs used to represent nested/crossing (pseudoknotted) bonds,
@@ -89,7 +89,7 @@ def dotbracket_from_bonds(bonds: Union[List[WeakBond], RNASecondaryStructure]) -
     if length is None:
         length = max((b.right for b in bonds), default=0)
 
-    order: list[int] = sorted(range(len(bonds)), key=lambda i: bonds[i].left)
+    order: list[int] = sorted(range(len(bonds)), key=lambda j: bonds[j].left)
     color: list[int] = [-1] * len(bonds)
 
     for i in order:
