@@ -1,12 +1,26 @@
+"""
+Cross-validates two independent ways of getting the structural sequence
+of a sub-range of a structure, across a random sample of real 16S .db
+files:
+
+1. `divide_bonds()` + `build_structural_sequence()`: slice the bond list
+   directly and re-derive the structural sequence from scratch.
+2. `rebase()`: build the structural sequence for the FULL structure once,
+   then rebase just the [start, end] slice of it.
+
+If both paths were implemented correctly, they should always agree.
+"""
+
 import os
 import random
 import pandas as pd
 
-from main.divide_structure import *
-from rebase_test import rebase
+from src.main.serna_porting.divide_structure import RNASecondaryStructure, divide_bonds, parse_dotbracket, dotbracket_from_bonds, build_structural_sequence
+from src.main.serna_porting.structural_rebase import rebase
+
 
 path = "results/"
-structures_path = "../utils/structures/16S"
+structures_path = "../../utils/structures/16S"
 limit = 20
 
 # Creates folder
@@ -27,15 +41,29 @@ for f in files:
 
 
 def read_dotbracket(text: str) -> tuple[str | None, str]:
+    """
+    Pull the sequence and dot-bracket lines out of a raw .db file's text,
+    skipping blank lines and FASTA-style comment/header lines (">", "#",
+    ";"). The sequence line is identified as the first all-alphabetic
+    line seen; the structure line as the first line containing any
+    recognized pairing/unpaired symbol.
+
+    Falls back to treating the whole text as the structure if no
+    dedicated structure line was found.
+    """
+
     seq = None
     struct = None
 
     for line in text.splitlines():
         s = line.strip()
+
         if not s or s.startswith((">", "#", ";")):
             continue
+
         if struct is None and any(ch in ".()[]{}<>" for ch in s):
             struct = s
+
         elif seq is None and s.isalpha():
             seq = s
 
@@ -46,6 +74,16 @@ def read_dotbracket(text: str) -> tuple[str | None, str]:
 
 
 def iterate(structures: dict[str, str]) -> list[dict]:
+    """
+    For every (name, raw file text) pair in `structures`: parse the
+    structure, take its middle half by bond count, compute that
+    sub-range's structural sequence both via `divide_bonds()` +
+    `build_structural_sequence()` and via `rebase()` on the full sequence,
+    and record whether they match.
+    Any failure along the way is captured as an "error" row instead of
+    stopping the whole run.
+    """
+
     rows = []
 
     for name, text in structures.items():
@@ -54,43 +92,42 @@ def iterate(structures: dict[str, str]) -> list[dict]:
         try:
             original: RNASecondaryStructure = parse_dotbracket(struct)
 
+            n = len(original.get_bonds())
+
+            original_sequence = build_structural_sequence(original)
+
+            # Take the middle part of the structure
+            start = n // 4
+            end = n - 1 - n // 4
+            if end <= start:
+                start, end = 0, n - 1
+
+            divided: RNASecondaryStructure = divide_bonds(original, start, end)
+
+            serna_parsing = build_structural_sequence(divided)
+
+            rebase_parsing = rebase(original_sequence, start, end)
+
+            rows.append({
+                "name": name,
+                "original_db": dotbracket_from_bonds(original),
+                "original_structural_sequence": original_sequence,
+                "divide_range": (start, end),
+                "divided_db": dotbracket_from_bonds(divided),
+                "serna_parsing": serna_parsing,
+                "rebase_parsing": rebase_parsing,
+                "match": serna_parsing == rebase_parsing,
+            })
+
         except Exception as e:
             rows.append({"name": name, "error": str(e)})
-            continue
-
-        n = len(original.get_bonds())
-
-        original_sequence = build_structural_sequence(original)
-
-        # Take the middle part of the structure
-        start = n // 4
-        end = n - 1 - n // 4
-        if end <= start:
-            start, end = 0, n - 1
-
-        divided: RNASecondaryStructure = divide_bonds(original, start, end)
-
-        serna_parsing = build_structural_sequence(divided)
-
-        rebase_parsing = rebase(original_sequence, start, end)
-
-        rows.append({
-            "name": name,
-            "original_db": dotbracket_from_bonds(original),
-            "original_structural_sequence": original_sequence,
-            "divide_range": (start, end),
-            "divided_db": dotbracket_from_bonds(divided),
-            "serna_parsing": serna_parsing,
-            "rebase_parsing": rebase_parsing,
-            "match": serna_parsing == rebase_parsing,
-        })
 
     return rows
 
 
-rows = iterate(contents)
 
-pd.DataFrame(rows).to_csv(f"{path}16S_rebase_validation.csv", index=False)
+computed_rows = iterate(contents)
+pd.DataFrame(computed_rows).to_csv(f"{path}16S_rebase_validation.csv", index=False)
 
-n_ok = sum(1 for r in rows if r.get("match"))
-print(f"{n_ok}/{len(rows)} structures matched")
+n_ok = sum(1 for r in computed_rows if r.get("match"))
+print(f"{n_ok}/{len(computed_rows)} structures matched.")
