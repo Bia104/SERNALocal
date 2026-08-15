@@ -1,21 +1,24 @@
 """
-Keep a growing list of "points" (each point is one endpoint -- open or
-close -- of one arc), left to right, in the order they currently sit on
-the backbone.
+Re-derives a self-contained structural-sequence encoding for an arbitrary
+subset of arcs from a larger structural sequence.
 """
 
 from typing import List, Optional, Tuple
 
 
 def simulate(values: List[int]) -> List[Tuple[int, int]]:
-    """Run the left-insertion construction and return each arc's
-    (open_position, close_position), 1-indexed, in the final point
-    ordering."""
+    """
+    Run the left-insertion construction and return each arc's
+    (open_position, close_position), 1-indexed, in the final point ordering.
+
+    values[0] must be 1. values[i] for i >= 1 must be in [1, 2*i + 1].
+    """
 
     if not values:
         return []
+
     if values[0] != 1:
-        raise ValueError("values[0] must always be 1 (the base arc).")
+        raise ValueError("values[0] must always be 1.")
 
     points: List[int] = []      # points[k] = arc index owning that point
     is_open: List[bool] = []    # parallel list: True = open, False = close
@@ -23,15 +26,13 @@ def simulate(values: List[int]) -> List[Tuple[int, int]]:
     # Define Open/Close
     for i, v in enumerate(values):
 
-        # First Arch
+        # First Arc
         if i == 0:
-
             points.extend([i, i])
             is_open.extend([True, False])
 
-        # Following Arches
+        # Following Arcs
         else:
-
             lo, hi = 1, 2 * i + 1
 
             if not (lo <= v <= hi):
@@ -62,43 +63,48 @@ def simulate(values: List[int]) -> List[Tuple[int, int]]:
     return [(open_pos[i], close_pos[i]) for i in range(len(values))]
 
 
-def rebase(values: List[int], start: int, end: Optional[int] = None) -> List[int]:
-    """Extract arcs[start:end+1] (0-based, inclusive) from `values` and
-    re-derive a fresh, self-contained encoding for just that subset."""
+def rebase_arbitrary(values: List[int], indices: List[int]) -> List[int]:
+    """
+    Generalization of `rebase()` to an ARBITRARY (not necessarily contiguous)
+    sorted subset of arc indices. Same exact rank-counting logic.
+    """
 
-    n = len(values)
-
-    if end is None:
-        end = n - 1
-    if not (0 <= start <= end < n):
-        raise ValueError(f"invalid range [{start}, {end}] for length {n}")
-
+    # Get every arc's (open, close) position in the original construction
     arcs_pos = simulate(values)
-    selected = range(start, end + 1)
 
     new_values: List[int] = []
-    placed_points: List[int] = []  # original global positions placed so far
+    placed_points: List[int] = []
 
-    for j, i in enumerate(selected):
+    for j, i in enumerate(indices):
+
+        # First Arc
         if j == 0:
             new_values.append(1)
+
+        # Following Arcs
         else:
             open_pos = arcs_pos[i][0]
             gap = 1 + sum(1 for p in placed_points if p < open_pos)
             new_values.append(gap)
+
         placed_points.append(arcs_pos[i][0])
         placed_points.append(arcs_pos[i][1])
 
     return new_values
 
 
-if __name__ == "__main__":
-    seq = [1, 3, 1, 1, 5]
+def rebase(values: List[int], start: int, end: Optional[int] = None) -> List[int]:
+    """
+    Extract arcs[start:end+1] (0-based, inclusive) from `values` and
+    re-derive a fresh, self-contained encoding for just that subset.
+    """
 
-    print("original:", seq)
-    print()
+    n = len(values)
 
-    print("rebase(seq, 2)     ->", rebase(seq, 2))     # from index 2 to the end
-    print("rebase(seq, 1, 3)  ->", rebase(seq, 1, 3))  # indexes 1..3 inclusive
-    print("rebase(seq, 0, 1)  ->", rebase(seq, 0, 1))
-    print("rebase(seq, 3, 4)  ->", rebase(seq, 3, 4))
+    if end is None:
+        end = n - 1
+
+    if not (0 <= start <= end < n):
+        raise ValueError(f"invalid range [{start}, {end}] for length {n}")
+
+    return rebase_arbitrary(values, list(range(start, end + 1)))

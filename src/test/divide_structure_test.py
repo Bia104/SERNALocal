@@ -3,7 +3,7 @@ Test suite for divide_structure.py.
 """
 
 from src.main.serna_porting.divide_structure import divide_bonds, divide_dotbracket, dotbracket_from_bonds
-from main.serna_porting.structural_sequence import WeakBond, RNASecondaryStructure
+from src.main.serna_porting.structural_sequence import WeakBond, RNASecondaryStructure
 
 
 def make_structure(pairs):
