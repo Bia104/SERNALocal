@@ -3,10 +3,10 @@ Re-derives a self-contained structural-sequence encoding for an arbitrary
 subset of arcs from a larger structural sequence.
 """
 
-from typing import List, Optional, Tuple
+from typing import Optional
 
 
-def simulate(values: List[int]) -> List[Tuple[int, int]]:
+def simulate(values: list[int]) -> list[tuple[int, int]]:
     """
     Run the left-insertion construction and return each arc's
     (open_position, close_position), 1-indexed, in the final point ordering.
@@ -20,8 +20,8 @@ def simulate(values: List[int]) -> List[Tuple[int, int]]:
     if values[0] != 1:
         raise ValueError("values[0] must always be 1.")
 
-    points: List[int] = []      # points[k] = arc index owning that point
-    is_open: List[bool] = []    # parallel list: True = open, False = close
+    points: list[int] = []      # points[k] = arc index owning that point
+    is_open: list[bool] = []    # parallel list: True = open, False = close
 
     # Define Open/Close
     for i, v in enumerate(values):
@@ -63,7 +63,7 @@ def simulate(values: List[int]) -> List[Tuple[int, int]]:
     return [(open_pos[i], close_pos[i]) for i in range(len(values))]
 
 
-def rebase_arbitrary(values: List[int], indices: List[int]) -> List[int]:
+def rebase_arbitrary(values: list[int], indices: list[int]) -> list[int]:
     """
     Generalization of `rebase()` to an ARBITRARY (not necessarily contiguous)
     sorted subset of arc indices. Same exact rank-counting logic.
@@ -72,8 +72,8 @@ def rebase_arbitrary(values: List[int], indices: List[int]) -> List[int]:
     # Get every arc's (open, close) position in the original construction
     arcs_pos = simulate(values)
 
-    new_values: List[int] = []
-    placed_points: List[int] = []
+    new_values: list[int] = []
+    placed_points: list[int] = []
 
     for j, i in enumerate(indices):
 
@@ -93,7 +93,7 @@ def rebase_arbitrary(values: List[int], indices: List[int]) -> List[int]:
     return new_values
 
 
-def rebase(values: List[int], start: int, end: Optional[int] = None) -> List[int]:
+def rebase(values: list[int], start: int, end: Optional[int] = None) -> list[int]:
     """
     Extract arcs[start:end+1] (0-based, inclusive) from `values` and
     re-derive a fresh, self-contained encoding for just that subset.

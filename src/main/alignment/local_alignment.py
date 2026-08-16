@@ -24,22 +24,22 @@ Track the highest-scoring cell, traceback from there until a 0 is hit.
 Diagonal moves during traceback are the matched arc-index pairs.
 """
 
-from typing import List, NamedTuple, Tuple
+from typing import NamedTuple
 
 from src.main.serna_porting.structural_rebase import rebase_arbitrary
 
 
 class LocalAlignment(NamedTuple):
     score: float
-    a_range: Tuple[int, int]           # (start, end) inclusive, 0-based
-    b_range: Tuple[int, int]
-    matched_pairs: List[Tuple[int, int]]   # (i, j) index pairs matched via diagonal moves
-    rebased_a: List[int]               # matched arcs rebased
-    rebased_b: List[int]
+    a_range: tuple[int, int]           # (start, end) inclusive, 0-based
+    b_range: tuple[int, int]
+    matched_pairs: list[tuple[int, int]]   # (i, j) index pairs matched via diagonal moves
+    rebased_a: list[int]               # matched arcs rebased
+    rebased_b: list[int]
     structural_agreement: float        # fraction of matched rebased pairs
 
 
-def normalize(values: List[int]) -> List[float]:
+def normalize(values: list[int]) -> list[float]:
     """values[i] lives in [1, 2i+1] and is mapped to [0, 1] as (v-1)/(2i)."""
     norm = []
     for i, v in enumerate(values):
@@ -49,8 +49,8 @@ def normalize(values: List[int]) -> List[float]:
 
 
 def local_align(
-    seqA: List[int],
-    seqB: List[int],
+    seqA: list[int],
+    seqB: list[int],
     match_score: float = 3.0,
     mismatch_penalty: float = 2.0,
     gap_penalty: float = 1.5,
@@ -104,7 +104,7 @@ def local_align(
 
     # Traceback from the highest-scoring cell back to a 0.
     i, j = best_i, best_j
-    matched_pairs: List[Tuple[int, int]] = []
+    matched_pairs: list[tuple[int, int]] = []
 
     while i > 0 and j > 0 and ptr[i][j] != 0:
         if ptr[i][j] == 1:

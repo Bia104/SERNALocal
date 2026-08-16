@@ -13,8 +13,6 @@ Two windowing strategies are provided:
   arbitrary `jump` each step (so windows can overlap or skip ahead).
 """
 
-from typing import List
-
 from src.main.algorithms.distance_algorithms import serna_local_similarity
 from src.main.serna_porting.structural_rebase import rebase
 
@@ -84,7 +82,7 @@ def compute(window: int, mol: list[int], seq: list[int], jump: int = 0) -> list[
             stop = True
 
         # Rebase the [k, x-1] slice of the molecule as its own window sequence.
-        new_mol: List[int] = rebase(mol, k, x - 1)
+        new_mol: list[int] = rebase(mol, k, x - 1)
 
         res.append({
             "molecule": new_mol,

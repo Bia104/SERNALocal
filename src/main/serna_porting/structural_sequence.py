@@ -8,7 +8,7 @@ import bisect
 import string
 
 from dataclasses import dataclass
-from typing import List, Optional, Union
+from typing import Optional, Union
 
 
 
@@ -92,8 +92,8 @@ class RNASecondaryStructure:
     def __init__(self, sequence: Optional[str] = None, description: str = ""):
         self.sequence = sequence
         self.size = len(sequence) if sequence is not None else -1
-        self.bonds: List[WeakBond] = []
-        self.p: Optional[List[int]] = None
+        self.bonds: list[WeakBond] = []
+        self.p: Optional[list[int]] = None
         self.description = description
         self.used_positions: set[int] = set()
 
@@ -188,7 +188,7 @@ class RNASecondaryStructure:
 
 
 
-def build_structural_sequence(bonds: Union[List[WeakBond], RNASecondaryStructure]) -> List[int]:
+def build_structural_sequence(bonds: Union[list[WeakBond], RNASecondaryStructure]) -> list[int]:
     """
     Port of StructuralSequence.buildSequence(List<WeakBond>)
 
@@ -232,7 +232,7 @@ def build_structural_sequence(bonds: Union[List[WeakBond], RNASecondaryStructure
     return seq
 
 
-def check_no_shared_endpoints(bonds: List[WeakBond]) -> None:
+def check_no_shared_endpoints(bonds: list[WeakBond]) -> None:
     """
     Raise if any two bonds in `bonds` share an endpoint (left or right).
     """
