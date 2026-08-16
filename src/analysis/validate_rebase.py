@@ -92,7 +92,7 @@ def iterate(structures: dict[str, str]) -> list[dict]:
         try:
             original: RNASecondaryStructure = parse_dotbracket(struct)
 
-            n = len(original.get_bonds())
+            n = len(original.bonds)
 
             original_sequence = build_structural_sequence(original)
 

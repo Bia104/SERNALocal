@@ -24,7 +24,7 @@ def divide_bonds(bonds: Union[List[WeakBond], RNASecondaryStructure], start: int
     """
 
     if isinstance(bonds, RNASecondaryStructure):
-        bonds = bonds.get_bonds()
+        bonds = bonds.bonds
 
     bonds_sorted: list[WeakBond] = sorted(bonds, key=lambda b: b.right)
     n: int = len(bonds_sorted)
@@ -83,8 +83,8 @@ def dotbracket_from_bonds(bonds: Union[List[WeakBond], RNASecondaryStructure]) -
     length: Optional[int] = None
 
     if isinstance(bonds, RNASecondaryStructure):
-        length = length if length is not None else bonds.get_size()
-        bonds = bonds.get_bonds()
+        length = length if length is not None else bonds.size
+        bonds = bonds.bonds
 
     if length is None:
         length = max((b.right for b in bonds), default=0)

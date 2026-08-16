@@ -22,11 +22,11 @@ def test_divide_bonds_selects_range_and_renumbers_positions():
     # start=0, end=1 (inclusive) selects (6,15) and (8,18)
     sub = divide_bonds(bonds, 0, 1)
 
-    result = [(b.left, b.right) for b in sub.get_bonds()]
+    result = [(b.left, b.right) for b in sub.bonds]
 
     # (6,15) -> (1,3) - (8,18) -> (2,4)
     assert result == [(1, 3), (2, 4)]
-    assert sub.get_size() == 4
+    assert sub.size == 4
 
 
 def test_divide_bonds_accepts_rna_secondary_structure_input():
@@ -35,7 +35,7 @@ def test_divide_bonds_accepts_rna_secondary_structure_input():
     # Default end (None) -> whole range -> both bonds selected
     sub = divide_bonds(structure, 0)
 
-    result = [(b.left, b.right) for b in sub.get_bonds()]
+    result = [(b.left, b.right) for b in sub.bonds]
 
     # (2,5) -> (2,3) - (1,6) -> (1,4)
     assert result == [(2, 3), (1, 4)]

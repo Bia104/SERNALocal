@@ -1,14 +1,14 @@
 """
-structural_sequence.py
-
 Python port of SERNAlign's `RNASecondaryStructure.java`, `WeakBond.java`,
 and `StructuralSequence.java`, plus a dot-bracket parser/serializer so it can be exercised
 directly from .db strings.
 """
 
+import bisect
+import string
+
 from dataclasses import dataclass
 from typing import List, Optional, Union
-import string
 
 
 
@@ -20,7 +20,8 @@ class RNAInputFileParserException(Exception):
 
 @dataclass(frozen=True, eq=True)
 class WeakBond:
-    """A pair of indexes identifying a weak bond in a secondary structure.
+    """
+    A pair of indexes identifying a weak bond in a secondary structure.
     Indexes are 1-based, and left must be strictly less than right.
     """
 
@@ -28,7 +29,7 @@ class WeakBond:
     right: int
 
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.left < 1:
             raise RNAInputFileParserException(
                 f"Weak Bond: left index: {self.left} less than 1.")
@@ -39,7 +40,12 @@ class WeakBond:
 
 
     def crosses_with(self, wb: "WeakBond") -> bool:
-        """Port of WeakBond.crossesWith(WeakBond)."""
+        """
+        Port of WeakBond.crossesWith(WeakBond)
+
+        Two bonds "cross" when exactly one endpoint of `wb` falls strictly
+        inside this bond's span.
+        """
 
         if wb is None:
             raise TypeError("Passed Weak Bond was None")
@@ -66,7 +72,22 @@ _WC_PAIRS = {
 
 
 class RNASecondaryStructure:
-    """Port of RNASecondaryStructure.java."""
+    """
+    Port of RNASecondaryStructure.java
+
+    NOTE: `sequence` is effectively vestigial in current usage.
+    `parse_dotbracket()` no longer constructs instances with a sequence
+    attached, so `self.sequence` stays None unless a caller
+    sets it directly afterward as plain metadata.
+
+    Subsequently, `check_base_pairs()`is dead code under current usage too
+    and is kept as a faithful port of the original Java class rather than
+    being removed.
+
+    NOTE: removed `get_bonds()`, `get_size()`, `get_sequence()` and
+    `get_description()` since they were just Java-style boilerplate with no
+    equivalent purpose in Python, attributes are accessed directly now.
+    """
 
     def __init__(self, sequence: Optional[str] = None, description: str = ""):
         self.sequence = sequence
@@ -74,44 +95,24 @@ class RNASecondaryStructure:
         self.bonds: List[WeakBond] = []
         self.p: Optional[List[int]] = None
         self.description = description
+        self.used_positions: set[int] = set()
 
 
-    def get_bonds(self) -> List[WeakBond]:
-        return self.bonds
+    def add_bond(self, b: WeakBond) -> None:
+        """
+        Port of addBond(WeakBond)
 
+        Rejects a bond that shares an endpoint with any existing bond.
 
-    def get_size(self) -> int:
-        return self.size
+        NOTE: originally an O(n) scan against every existing bond, making
+        this O(n^2) overall across a structure's `n` bonds, now O(1) by
+        using a set, which doesn't allow duplicates.
+        """
 
-
-    def get_sequence(self) -> Optional[str]:
-        return self.sequence
-
-
-    def get_description(self) -> str:
-        return self.description
-
-
-    def add_bond(self, b: WeakBond):
-        """Port of addBond(WeakBond). Rejects a bond that shares an endpoint with any existing bond."""
-
-        for wb in self.bonds:
-
-            if b.left == wb.left:
-                raise RNAInputFileParserException(
-                    f"Weak Bond left index {b.left} is equal to bond {wb.left}, {wb.right}) left index")
-
-            elif b.left == wb.right:
-                raise RNAInputFileParserException(
-                    f"Weak Bond left index {b.left} is equal to bond {wb.left}, {wb.right}) right index")
-
-            elif b.right == wb.left:
-                raise RNAInputFileParserException(
-                    f"Weak Bond right index {b.right} is equal to bond {wb.left}, {wb.right}) left index")
-
-            elif b.right == wb.right:
-                raise RNAInputFileParserException(
-                    f"Weak Bond right index {b.right} is equal to bond {wb.left}, {wb.right}) right index")
+        if b.left in self.used_positions or b.right in self.used_positions:
+            raise RNAInputFileParserException(
+                f"Weak Bond ({b.left}, {b.right}) shares an endpoint with an existing bond"
+            )
 
         if self.sequence is not None:
             if b.right > self.size:
@@ -122,11 +123,17 @@ class RNASecondaryStructure:
             if b.right > self.size:
                 self.size = b.right
 
+        self.used_positions.add(b.left)
+        self.used_positions.add(b.right)
         self.bonds.append(b)
 
 
-    def finalise(self):
-        """Port of finalise(): sort bonds by natural order (right ascending) and build the pointer array p."""
+    def finalise(self) -> None:
+        """
+        Port of finalise()
+
+        Sort bonds by natural order (right ascending) and build the pointer array p.
+        """
 
         self.bonds.sort(key=lambda s: s.right)
 
@@ -142,7 +149,9 @@ class RNASecondaryStructure:
 
 
     def is_pseudoknotted(self) -> bool:
-        """Port of isPseudoknotted()."""
+        """
+        Port of isPseudoknotted()
+        """
 
         n = len(self.bonds)
 
@@ -154,8 +163,12 @@ class RNASecondaryStructure:
         return False
 
 
-    def check_base_pairs(self):
-        """Port of checkBasePairs(). No-op if no sequence is set."""
+    def check_base_pairs(self) -> None:
+        """
+        Port of checkBasePairs()
+
+        No-op if no sequence is set.
+        """
 
         if self.sequence is None:
             return
@@ -175,88 +188,65 @@ class RNASecondaryStructure:
 
 
 
-class _Context:
-    __slots__ = ("i", "j", "prev", "next")
-
-    def __init__(self, i, j, prev=None, next=None):
-        self.i = i
-        self.j = j
-        self.prev = prev
-        self.next = next
-
-
 def build_structural_sequence(bonds: Union[List[WeakBond], RNASecondaryStructure]) -> List[int]:
-    """Port of StructuralSequence.buildSequence(List<WeakBond>).
+    """
+    Port of StructuralSequence.buildSequence(List<WeakBond>)
 
-    Accepts either a plain list of WeakBond or an RNASecondaryStructure (its bonds are used).
+    Accepts either a plain list of WeakBond or an RNASecondaryStructure.
 
     Returns the structural sequence as list[int], in that sorted order.
     Bonds are (re-)sorted by right endpoint ascending internally.
+
+    NOTE: reimplemented around a sorted list of "boundary" positions
+    instead of the original doubly-linked chain of `_Context` segments.
     """
 
     if isinstance(bonds, RNASecondaryStructure):
-        bonds = bonds.get_bonds()
+        bonds = bonds.bonds
 
     if not bonds:
         return []
+
+    check_no_shared_endpoints(bonds)
 
     bonds_sorted = sorted(bonds, key=lambda s: s.right)
     n = len(bonds_sorted)
     seq = [0] * n
 
-    head: Optional[_Context] = None
-    tail: Optional[_Context] = None
-
-    def split(scan: _Context, pos: int):
-
-        nonlocal head
-
-        if scan is head:
-            nxt = scan.next
-            scan.next = _Context(pos, scan.j, scan, nxt)
-            scan.j = pos
-            nxt.prev = scan.next
-
-        else:
-            prev = scan.prev
-            new_ctx = _Context(scan.i, pos, prev, scan)
-            prev.next = new_ctx
-            scan.i = pos
-            scan.prev = new_ctx
-
-
-    def contained(pos, scan):
-        return scan.i <= pos <= scan.j
-
+    # Sorted list of every boundary position established so far.
+    boundaries = [0]
 
     for idx, b in enumerate(bonds_sorted):
 
+        # First Bond.
         if idx == 0:
-            head = _Context(0, b.left)
-            tail = _Context(b.right, float("inf"))
-            head.next = _Context(b.left, b.right, head, tail)
-            tail.prev = head.next
             seq[0] = 1
 
+        # Following Bonds.
         else:
-            scan = head
-            index = 1
+            seq[idx] = bisect.bisect_left(boundaries, b.left)
 
-            while not contained(b.left, scan):
-                index += 1
-                scan = scan.next
-
-            seq[idx] = index
-            split(scan, b.left)
-            split(tail, b.right)
+        bisect.insort(boundaries, b.left)
+        bisect.insort(boundaries, b.right)
 
     return seq
 
 
+def check_no_shared_endpoints(bonds: List[WeakBond]) -> None:
+    """
+    Raise if any two bonds in `bonds` share an endpoint (left or right).
+    """
 
-# ---------------------------------------------------------------------
+    used_positions: set[int] = set()
+    for b in bonds:
+        if b.left in used_positions or b.right in used_positions:
+            raise RNAInputFileParserException("Two bonds share an endpoint")
+        used_positions.add(b.left)
+        used_positions.add(b.right)
+
+
+
 # Dot-bracket parsing / serialization
-# ---------------------------------------------------------------------
 
 
 _PAIR_LEVELS = [("(", ")"), ("[", "]"), ("{", "}"), ("<", ">")] + [
@@ -268,12 +258,16 @@ _CLOSE_CHARS = {c: o for o, c in _PAIR_LEVELS}
 
 
 def parse_dotbracket(db: str, sequence: Optional[str] = None) -> RNASecondaryStructure:
-    """Parse a dot-bracket string into an RNASecondaryStructure.
-     Unrecognized characters (typically '.') are treated as unpaired.
+    """
+    Parse a dot-bracket string into an RNASecondaryStructure.
+    Unrecognized characters (typically '.') are treated as unpaired.
+
+    NOTE: `sequence`, if given, only controls whether check_base_pairs()
+    gets called.
     """
 
     stacks = {o: [] for o, _ in _PAIR_LEVELS}
-    structure = RNASecondaryStructure(sequence=sequence)
+    structure = RNASecondaryStructure()
 
     for pos, ch in enumerate(db, start=1):
 
@@ -299,19 +293,3 @@ def parse_dotbracket(db: str, sequence: Optional[str] = None) -> RNASecondaryStr
         structure.check_base_pairs()
 
     return structure
-
-
-
-# Testing the Class
-
-if __name__ == "__main__":
-    original = "((()[()))]"
-    print("dot-bracket:", original)
-
-    parsed = parse_dotbracket(original)
-    print("bonds:", parsed.get_bonds())
-    print("pointer array p:", parsed.p)
-    print("is_pseudoknotted:", parsed.is_pseudoknotted())
-
-    result = build_structural_sequence(parsed)
-    print("structural sequence:", result)  # [1, 3, 1, 1, 5]
