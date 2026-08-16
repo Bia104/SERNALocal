@@ -2,8 +2,9 @@
 Test suite for windowed_algorithms.py.
 """
 
-from src.main.algorithms.windowed_algorithms import fixed_window_transform, mobile_window_transform
 import pytest
+
+from src.main.algorithms.windowed_algorithms import fixed_window_transform, mobile_window_transform
 
 
 # A 10-element structural sequence with some variation
