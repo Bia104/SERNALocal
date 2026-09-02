@@ -203,11 +203,64 @@ class LocalAlignParamTuner:
         primary_group: str,
         min_length: int,
         min_structural_agreement: float,
+        rank_by: str = "constrained",
+        max_negative_qualification_rate: float = 0.02,
     ) -> pd.DataFrame:
         """
         Try every combination of the given parameter values. For each
         combination, aggregate SEPARATELY per pair_type, then flatten
         into one row per combination with columns prefixed by pair_type.
+
+        `rank_by` controls how the sorting tradeoff is handled:
+
+          - "naive": sort by combined_primary only.
+          - "constrained": drop any combo whose pooled negative qualification
+                           rate exceeds `max_negative_qualification_rate`, then
+                           sort survivors by combined_primary. Falls back to
+                           "naive" (with a warning) if nothing survives.
+          - "pareto": return only combos on the combined_primary maximized with
+                      pooled negative qualification rate minimized, sorted by
+                      combined_primary.
+        """
+
+        # Evaluation
+        df, primary_key = self.run_grid(
+            match_scores, mismatch_penalties, gap_penalties, diff_thresholds,
+            primary_group, min_length, min_structural_agreement,
+        )
+
+        sort_col = f"combined_{primary_key}"
+
+        if sort_col not in df.columns:
+            print(f"Warning: no pairs found for primary group '{primary_group}'")
+
+        else:
+            # Ranking
+            df = self.rank(
+                df,
+                sort_col=sort_col,
+                rank_by=rank_by,
+                max_negative_qualification_rate=max_negative_qualification_rate,
+            )
+
+        self.warn_if_flat(df)
+        return df
+
+
+    def run_grid(
+        self,
+        match_scores: list[float],
+        mismatch_penalties: list[float],
+        gap_penalties: list[float],
+        diff_thresholds: list[float],
+        primary_group: str,
+        min_length: int,
+        min_structural_agreement: float,
+    ) -> tuple[pd.DataFrame, str]:
+        """
+        Runs every combination through `evaluate()` and returns the
+        raw, unranked per-combo summary DataFrame plus the primary group's
+        pair_type key.
         """
 
         summary_rows = []
@@ -238,6 +291,9 @@ class LocalAlignParamTuner:
             }
 
             pair_types = sorted(set(e["pair_type"] for e in evals))
+
+            negative_rates = []
+
             for pt in pair_types:
                 group_evals = [e for e in evals if e["pair_type"] == pt]
                 qualifying = [e for e in group_evals if e["qualifies"]]
@@ -264,23 +320,93 @@ class LocalAlignParamTuner:
                 row[f"avg_score_{pt}"] = avg_score
                 row[f"combined_{pt}"] = combined
 
+                if pt in self.NEGATIVE_PAIR_TYPES:
+                    negative_rates.append(qualification_rate)
+
+            row["qualification_rate_negative_pooled"] = (
+                sum(negative_rates) / len(negative_rates) if negative_rates else 0.0
+            )
+            row["qualification_rate_negative_max"] = (
+                max(negative_rates) if negative_rates else 0.0
+            )
+
             summary_rows.append(row)
 
-        df = pd.DataFrame(summary_rows)
-        sort_col = f"combined_{primary_key}"
-
-        if sort_col in df.columns:
-            df = df.sort_values(sort_col, ascending=False)
-
-        else:
-            print(f"warning: no pairs found for primary group '{primary_group}'")
-
-        self._warn_if_flat(df)
-        return df
+        return pd.DataFrame(summary_rows), primary_key
 
 
     @staticmethod
-    def _warn_if_flat(df: pd.DataFrame, rel_tol: float = 0.01):
+    def rank(
+        df: pd.DataFrame,
+        sort_col: str,
+        rank_by: str,
+        max_negative_qualification_rate: float,
+    ) -> pd.DataFrame:
+        """
+        Apply one of "naive" / "constrained" / "pareto" ranking. See
+        `grid_search`'s docstring for what each mode means.
+        """
+
+        if rank_by == "naive":
+            return df.sort_values(sort_col, ascending=False)
+
+        if rank_by == "constrained":
+            survivors = df[
+                df["qualification_rate_negative_pooled"] <= max_negative_qualification_rate
+            ]
+
+            if survivors.empty:
+                print(
+                    f"Warning: no combo kept negative leakage <= {max_negative_qualification_rate}; falling back to naive."
+                )
+                return df.sort_values(sort_col, ascending=False)
+
+            return survivors.sort_values(sort_col, ascending=False)
+
+        if rank_by == "pareto":
+            frontier = LocalAlignParamTuner._pareto_frontier(
+                df,
+                value_col=sort_col,
+                cost_col="qualification_rate_negative_pooled",
+            )
+            return frontier.sort_values(sort_col, ascending=False)
+
+        raise ValueError(f"Unknown rank_by={rank_by!r}; expected naive/constrained/pareto")
+
+
+    @staticmethod
+    def _pareto_frontier(df: pd.DataFrame, value_col: str, cost_col: str) -> pd.DataFrame:
+        """
+        Keep only rows not dominated by another row: a row is dominated if
+        some other row has >= value_col AND <= cost_col, with at least one
+        strict inequality. Maximizes `value_col`, minimizes `cost_col`.
+        """
+
+        keep = []
+        records = df.to_dict("records")
+
+        for i, a in enumerate(records):
+            dominated = False
+
+            for j, b in enumerate(records):
+                if i == j:
+                    continue
+
+                better_or_equal = b[value_col] >= a[value_col] and b[cost_col] <= a[cost_col]
+                strictly_better = b[value_col] > a[value_col] or b[cost_col] < a[cost_col]
+
+                if better_or_equal and strictly_better:
+                    dominated = True
+                    break
+
+            if not dominated:
+                keep.append(a)
+
+        return pd.DataFrame(keep)
+
+
+    @staticmethod
+    def warn_if_flat(df: pd.DataFrame, rel_tol: float = 0.01):
         """
         Flag any `pair_type` which results barely vary across the whole grid.
         """
@@ -298,12 +424,8 @@ class LocalAlignParamTuner:
 
 
 
-
-
 limit = 20
 tuner = LocalAlignParamTuner(limit_per_group=limit)
-
-
 
 def run_validate() -> None:
     """
@@ -330,26 +452,57 @@ def run_validate() -> None:
 
 def run_tune(primary_group: str = None) -> None:
     """
-    Loads structures from `json_paths`, runs `grid_search()` over the
-    current tuning grid, writes the results to CSV and prints the top 5 combinations.
+    Loads structures from `json_paths`, runs `run_grid()` over a tuning grid,
+    ranks them by all available criteria, and writes the results to CSV and prints the top combinations.
     """
 
     if primary_group is None:
         primary_group = "5S_PK" if "5S_PK" in json_paths else next(iter(json_paths))
-    print(f"tuning against primary_group={primary_group!r}")
+    print(f"Tuning against primary_group={primary_group!r}")
     print()
 
-    results = tuner.grid_search(
-        match_scores=[2.0, 3.0, 4.0],
-        mismatch_penalties=[0.5, 1.0, 2.0],
-        gap_penalties=[1.0, 1.5, 2.0],
-        diff_thresholds=[0.05, 0.10, 0.15],
+    raw_df, primary_key = tuner.run_grid(
+        match_scores=[2.0, 3.0, 4.0, 5.0, 6.0],
+        mismatch_penalties=[0.1, 0.25, 0.5, 1.0, 2.0],
+        gap_penalties=[0.5, 0.75, 1.0, 1.5, 2.0],
+        diff_thresholds=[0.02, 0.03, 0.05, 0.08, 0.10, 0.15],
         primary_group=primary_group,
         min_length=8,
         min_structural_agreement=0.81,
     )
 
+    sort_col = f"combined_{primary_key}"
+
+    if sort_col not in raw_df.columns:
+        print(f"Warning: no pairs found for primary group '{primary_group}'")
+        return
+
+    results = tuner.rank(
+        raw_df, sort_col=sort_col,
+        rank_by="constrained", max_negative_qualification_rate=0.02,
+    )
+    tuner.warn_if_flat(results)
+
     results.to_csv("results/local_align_param_search.csv", index=False)
     print()
-    print("top 5 parameter combinations:")
-    print(results.head(5).to_string(index=False))
+    print("Top combinations:")
+    print(results.head(10).to_string(index=False))
+
+    all_results = tuner.rank(raw_df, sort_col=sort_col, rank_by="pareto",
+                               max_negative_qualification_rate=0.02)
+
+    all_results.to_csv("results/local_align_param_search_pareto.csv", index=False)
+    print()
+    print("Pareto results:")
+    cols = [
+        "match_score", "mismatch_penalty", "gap_penalty", "diff_threshold",
+        sort_col, "qualification_rate_negative_pooled", "qualification_rate_negative_max",
+    ]
+    print(all_results[cols].to_string(index=False))
+
+
+## EXECUTION - UNCOMMENT ONE OF THE FOLLOWING LINES TO RUN VALIDATION OR TUNING
+
+#run_validate()
+
+#run_tune()
