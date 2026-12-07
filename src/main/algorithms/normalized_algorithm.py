@@ -29,7 +29,7 @@ from typing import NamedTuple
 from src.main.serna_porting.structural_rebase import rebase_arbitrary
 
 
-class LocalAlignment(NamedTuple):
+class NormalizedLocalAlignment(NamedTuple):
     score: float
     a_range: tuple[int, int]           # (start, end) inclusive, 0-based
     b_range: tuple[int, int]
@@ -41,6 +41,7 @@ class LocalAlignment(NamedTuple):
 
 def normalize(values: list[int]) -> list[float]:
     """values[i] lives in [1, 2i+1] and is mapped to [0, 1] as (v-1)/(2i)."""
+
     norm = []
     for i, v in enumerate(values):
         span = max(1, 2 * i)
@@ -54,8 +55,8 @@ def local_align(
     match_score: float = 3.0,
     mismatch_penalty: float = 2.0,
     gap_penalty: float = 1.5,
-    diff_threshold: float = 0.1,
-) -> LocalAlignment:
+    diff_threshold: float = 0.1
+) -> NormalizedLocalAlignment:
     """
     Finds the best-scoring local alignment between two structural
     sequences, using normalized gap-position similarity as the per-cell
@@ -102,7 +103,7 @@ def local_align(
             if best > best_score:
                 best_score, best_i, best_j = best, i, j
 
-    # Traceback from the highest-scoring cell back to a 0.
+    # Traceback from the highest-scoring cell back to a 0
     i, j = best_i, best_j
     matched_pairs: list[tuple[int, int]] = []
 
@@ -115,7 +116,7 @@ def local_align(
         else:
             j -= 1
 
-    # Reverse to get ascending order.
+    # Reverse to get ascending order
     matched_pairs.reverse()
 
     if matched_pairs:
@@ -136,12 +137,12 @@ def local_align(
         a_range = (best_i, best_i)
         b_range = (best_j, best_j)
 
-    return LocalAlignment(
+    return NormalizedLocalAlignment(
         score=best_score,
         a_range=a_range,
         b_range=b_range,
         matched_pairs=matched_pairs,
         rebased_a=rebased_a,
         rebased_b=rebased_b,
-        structural_agreement=structural_agreement,
+        structural_agreement=structural_agreement
     )

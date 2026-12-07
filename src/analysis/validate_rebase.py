@@ -20,12 +20,11 @@ from src.main.serna_porting.structural_rebase import rebase
 
 
 path = "results/"
+os.makedirs(path, exist_ok=True)
+
+
 structures_path = "../../utils/structures/16S"
 limit = 20
-
-# Creates folder
-if not os.path.exists(f"{path}"):
-    os.makedirs(f"{path}")
 
 
 files = [f for f in os.listdir(structures_path) if f.endswith(".db")]
@@ -116,7 +115,7 @@ def iterate(structures: dict[str, str]) -> list[dict]:
                 "divided_db": dotbracket_from_bonds(divided),
                 "serna_parsing": serna_parsing,
                 "rebase_parsing": rebase_parsing,
-                "match": serna_parsing == rebase_parsing,
+                "match": serna_parsing == rebase_parsing
             })
 
         except Exception as e:
@@ -126,8 +125,9 @@ def iterate(structures: dict[str, str]) -> list[dict]:
 
 
 
-computed_rows = iterate(contents)
-pd.DataFrame(computed_rows).to_csv(f"{path}16S_rebase_validation.csv", index=False)
+if __name__ == "__main__":
+    computed_rows = iterate(contents)
+    pd.DataFrame(computed_rows).to_csv(f"{path}16S_rebase_validation.csv", index=False)
 
-n_ok = sum(1 for r in computed_rows if r.get("match"))
-print(f"{n_ok}/{len(computed_rows)} structures matched.")
+    n_ok = sum(1 for r in computed_rows if r.get("match"))
+    print(f"{n_ok}/{len(computed_rows)} structures matched.")
