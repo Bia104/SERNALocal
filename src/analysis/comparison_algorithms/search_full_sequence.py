@@ -9,31 +9,26 @@ import pandas
 
 from src.main.algorithms.distance_algorithms import serna_local_similarity
 
-path = "results/full_sequence_search"
 
-# Creates folder
-if not os.path.exists(f"{path}"):
-    os.makedirs(f"{path}")
-# Clears folder.
-filelist = [f for f in os.listdir(f"{path}")]
-for f in filelist:
-    os.remove(os.path.join(f"{path}", f))
+path = "../results/base_algorithm/full_sequence_search/"
+os.makedirs(path, exist_ok=True)
 
 
-with open("../../utils/16S.json", "r") as f:
+with open("../../../utils/16S.json", "r") as f:
     S16 = json.load(f)
 
-with open("../../utils/5S_PKF.json", "r") as f:
+with open("../../../utils/5S_PKF.json", "r") as f:
     PKF = json.load(f)
 
-with open("../../utils/5S_PK.json", "r") as f:
+with open("../../../utils/5S_PK.json", "r") as f:
     PK = json.load(f)
+
 
 
 def iterate(i):
     """
     Score every 16S structure in `S16` against every (name, sequence) pair
-    in `i` using local similarity, and return one result row per pair.
+    in `i` using local similarity and return one result row per pair.
     """
 
     results: list[dict[str, list[int] | int]] = []
@@ -53,5 +48,6 @@ def iterate(i):
 
 
 
-pandas.DataFrame(iterate(PK.items())).to_csv(f"{path}/5S_PK.csv", index=False)
-pandas.DataFrame(iterate(PKF.items())).to_csv(f"{path}/5S_PKF.csv", index=False)
+if __name__ == "__main__":
+    pandas.DataFrame(iterate(PK.items())).to_csv(f"{path}5S_PK.csv", index=False)
+    pandas.DataFrame(iterate(PKF.items())).to_csv(f"{path}5S_PKF.csv", index=False)

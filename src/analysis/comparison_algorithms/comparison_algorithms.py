@@ -1,5 +1,5 @@
 """
-Runs all three distance algorithms (edit, local, and global) from `distance_algorithms.py`
+Runs all three distance algorithms (edit, local and global) from `distance_algorithms.py`
 against two sets of parsed 5S RNA structures (pseudoknotted `PK` and pseudoknot-free `PKF`)
 either full or divided in sub-sequences, each compared against a fixed list of short test sequences.
 """
@@ -12,15 +12,8 @@ from src.main.algorithms.distance_algorithms import serna_edit_distance, serna_l
 from src.main.serna_porting.structural_rebase import rebase
 
 
-path: str = "results/alg_comp/"
-
-# Creates folder.
-if not os.path.exists(f"{path}"):
-    os.makedirs(f"{path}")
-# Clears folder.
-filelist = [ f for f in os.listdir(f"{path}")]
-for f in filelist:
-    os.remove(os.path.join(f"{path}", f))
+path: str = "../results/base_algorithm/alg_comp/"
+os.makedirs(path, exist_ok=True)
 
 
 # Comparing the sequences below with 5S sequences.
@@ -31,10 +24,10 @@ test_sequences: list[list[int]] = [
 ]
 
 
-with open("../../utils/parsed_structures/5S_PKF.json", "r") as f:
+with open("../../../utils/parsed_structures/5S_PKF.json", "r") as f:
     PKF = json.load(f)
 
-with open("../../utils/parsed_structures/5S_PK.json", "r") as f:
+with open("../../../utils/parsed_structures/5S_PK.json", "r") as f:
     PK = json.load(f)
 
 
@@ -42,8 +35,7 @@ with open("../../utils/parsed_structures/5S_PK.json", "r") as f:
 def compare(structure: list[int], results: list[dict[str, list[int] | float]]) -> None:
     """
     Score `structure` against every sequence in `test_sequences` with all
-    three algorithms, appending one result row per test sequence to
-    `results`.
+    three algorithms, appending one result row per test sequence to `results`.
     """
 
     for test in test_sequences:
@@ -85,7 +77,7 @@ def iteration(i, sub: bool) -> list[dict[str, list[int] | float]]:
         sequence: list[int] = json.loads(sequence_str) if isinstance(sequence_str, str) else sequence_str
 
         if sub:
-            # Create subsequences of 10 items each (or fewer).
+            # Create subsequences of 10 items each (or fewer)
             subsequences: list[list[int]] = [
                 rebase(sequence, start, min(start + 10, len(sequence) - 1))
                 for start in range(0, len(sequence), 10)
@@ -97,15 +89,16 @@ def iteration(i, sub: bool) -> list[dict[str, list[int] | float]]:
         else:
             compare(sequence, results)
 
-        # Trailing empty dict to represent end of current molecule analysis.
+        # Trailing empty dict to represent end of current molecule analysis
         results.append({})
 
     return results
 
 
 
-pd.DataFrame(iteration(PKF.items(), False)).to_csv(f"{path}PKF_full.csv", index=False)
-pd.DataFrame(iteration(PKF.items(), True)).to_csv(f"{path}PKF_divided.csv", index=False)
+if __name__ == "__main__":
+    pd.DataFrame(iteration(PKF.items(), False)).to_csv(f"{path}PKF_full.csv", index=False)
+    pd.DataFrame(iteration(PKF.items(), True)).to_csv(f"{path}PKF_divided.csv", index=False)
 
-pd.DataFrame(iteration(PK.items(), False)).to_csv(f"{path}PK_full.csv", index=False)
-pd.DataFrame(iteration(PK.items(), True)).to_csv(f"{path}PK_divided.csv", index=False)
+    pd.DataFrame(iteration(PK.items(), False)).to_csv(f"{path}PK_full.csv", index=False)
+    pd.DataFrame(iteration(PK.items(), True)).to_csv(f"{path}PK_divided.csv", index=False)
