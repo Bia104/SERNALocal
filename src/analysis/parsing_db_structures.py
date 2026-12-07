@@ -8,7 +8,8 @@ import os
 
 from collections import Counter
 
-from src.main.serna_porting.structural_sequence import parse_dotbracket, build_structural_sequence
+from src.main.serna_porting.structural_sequence import (RNASecondaryStructure, parse_connection_table,
+                                                        parse_dotbracket, build_structural_sequence)
 
 
 # Paths
@@ -19,8 +20,11 @@ results_path: str = "../../utils/parsed_structures"
 struct_name: list[str] = [
     "5S_PKF",
     "5S_PK",
-    "16S"
+    "16S",
+    "16S_Bio",
+    "23S"
 ]
+
 
 
 def parse(mol: str = struct_name[0]) -> None:
@@ -72,18 +76,26 @@ def transform_db_folder(parse_path: str, mol: str) -> None:
     `results_path`.
     """
 
-    structures: dict[str, str] = {}
+    structures: dict[str, list[str]] = {}
+    ext: list[str] = []
 
     for f in os.listdir(parse_path):
 
-        if f.endswith(".db"):
+        ext.append(f.split(".")[-1])
+
+        try:
             filepath: str = os.path.join(parse_path, f)
 
             with open(filepath, "r") as file:
                 content: list[str] = file.read().strip().splitlines()
-                structures[f] = content[len(content) - 1]
+                structures[f] = content
 
-    transform_db_structures(structures, mol)
+        except Exception as e:
+            print(f"Error processing {f}: {e}")
+
+    if len(structures) > 0:
+        transform_db_structures(structures, mol, ext)
+
 
 
 def find_average_core(path: str, mol: str) -> list[int]:
@@ -104,11 +116,11 @@ def find_average_core(path: str, mol: str) -> list[int]:
                 structures[f] = content
 
     avg: str = Counter(structures.items()).most_common(1)[0][0]
-    transform_db_structures(structures, f"{mol}.core")
-    return transform_single_db(avg[1])
+    transform_db_structures(structures, f"{mol}.core", ["db"] * len(structures))
+    return transform_single(avg[1], ".db")
 
 
-def transform_db_structures(structures: dict[str, str], mol: str) -> None:
+def transform_db_structures(structures: dict[str, list[str]], mol: str, ext: list[str]) -> None:
     """
     Parse a list of raw structures string into a list of structural sequences
     and saves them in `results_path/<mol>.json`.
@@ -116,18 +128,26 @@ def transform_db_structures(structures: dict[str, str], mol: str) -> None:
 
     results: dict[str, str] = {}
 
-    for name,structure in structures.items():
-        results[name] = transform_single_db(structure)
+    for e, (name, structure) in enumerate(structures.items()):
+        results[name] = transform_single(structure, ext[e])
         print(f"Processed {name} successfully")
 
     with open(f"{results_path}/{mol}.json", "w") as f:
         json.dump(results, f, indent=4)
 
 
-def transform_single_db(structure: str) -> list[int]:
+def transform_single(structure: list[str], e: str) -> list[int]:
     """
-    Parse a raw structure string into a structural sequence.
+    Parse a raw structure string into a structural sequence based on its extension `e`.
     """
+    parsed: RNASecondaryStructure
 
-    parsed = parse_dotbracket(structure)
+    match e:
+        case "db":
+            parsed = parse_dotbracket(structure[-1])
+        case "ct":
+            parsed = parse_connection_table(structure)
+        case _:
+            raise ValueError(f"Unsupported file extension: {e}")
+
     return build_structural_sequence(parsed)

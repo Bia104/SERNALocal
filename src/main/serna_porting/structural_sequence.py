@@ -6,6 +6,8 @@ directly from .db strings.
 
 import bisect
 import string
+import pandas as pd
+from io import StringIO
 
 from dataclasses import dataclass
 from typing import Optional, Union
@@ -22,7 +24,7 @@ class RNAInputFileParserException(Exception):
 class WeakBond:
     """
     A pair of indexes identifying a weak bond in a secondary structure.
-    Indexes are 1-based, and left must be strictly less than right.
+    Indexes are 1-based and left must be strictly less than right.
     """
 
     left: int
@@ -89,10 +91,10 @@ class RNASecondaryStructure:
     equivalent purpose in Python, attributes are accessed directly now.
     """
 
-    def __init__(self, sequence: Optional[str] = None, description: str = ""):
+    def __init__(self, weak_bonds: Optional[list[WeakBond]] = None, sequence: Optional[str] = None, description: str = ""):
         self.sequence = sequence
-        self.size = len(sequence) if sequence is not None else -1
-        self.bonds: list[WeakBond] = []
+        self.size = len(sequence) if sequence is not None else len(weak_bonds) if weak_bonds is not None else -1
+        self.bonds: list[WeakBond] = weak_bonds if weak_bonds is not None else []
         self.p: Optional[list[int]] = None
         self.description = description
         self.used_positions: set[int] = set()
@@ -213,7 +215,7 @@ def build_structural_sequence(bonds: Union[list[WeakBond], RNASecondaryStructure
     n = len(bonds_sorted)
     seq = [0] * n
 
-    # Sorted list of every boundary position established so far.
+    # Sorted list of every boundary position established so far
     boundaries = [0]
 
     for idx, b in enumerate(bonds_sorted):
@@ -222,7 +224,7 @@ def build_structural_sequence(bonds: Union[list[WeakBond], RNASecondaryStructure
         if idx == 0:
             seq[0] = 1
 
-        # Following Bonds.
+        # Following Bonds
         else:
             seq[idx] = bisect.bisect_left(boundaries, b.left)
 
@@ -293,3 +295,34 @@ def parse_dotbracket(db: str, sequence: Optional[str] = None) -> RNASecondaryStr
         structure.check_base_pairs()
 
     return structure
+
+
+
+def parse_connection_table(lines: list[str]) -> RNASecondaryStructure:
+    # Find first index
+    start_index = 0
+    for i, line in enumerate(lines):
+        if len(line.split()) > 5 and line.split()[0].isdigit():
+            start_index = i + 1
+            break
+
+    # Read valid lines
+    df = pd.read_csv(StringIO('\n'.join(lines)), sep=r'\s+', skiprows=start_index, header=None,
+                     names=['index', 'base', 'row', 'next', 'pair', 'position'], on_bad_lines='skip')
+
+    wbl = [WeakBond(x,j) for x, j in _build_weak_bonds(df)]
+
+    return RNASecondaryStructure(weak_bonds=wbl)
+
+
+def _build_weak_bonds(df) -> set[tuple[int, int]]:
+    df = df[df['pair'] != 0]
+
+    weak_bonds = set()
+
+    for row in df.itertuples(index=True):
+
+        if row.pair > row.index:
+            weak_bonds.add((row.index, row.pair))
+
+    return weak_bonds
