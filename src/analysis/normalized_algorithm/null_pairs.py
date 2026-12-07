@@ -4,7 +4,7 @@ Null pairs experiment for normalized local alignment.
 For each structure size, the script generates `PAIRS` pairs of random structures,
 no motif is deliberately planted; incidental structural matches remain possible.
 It then aligns each pair with `local_align()` using the frozen `BASE`
-parameters, and records the alignment's score, length and structural
+parameters and records the alignment's score, length and structural
 agreement, plus whether it qualifies.
 
 The mean of `background_match` per size is the empirical background match rate.
@@ -22,7 +22,6 @@ from main.algorithms.normalized_algorithm import local_align
 
 results_path: str = "../results/normalized/null_pairs/"
 os.makedirs(results_path, exist_ok=True)
-
 
 
 # Configuration
@@ -66,7 +65,7 @@ def run_null_pairs(bg_name: str) -> pd.DataFrame:
                 'length': len(r.matched_pairs),         # number of matched arc pairs
                 'agreement': r.structural_agreement,    # fraction identical after rebasing
                 'qualifies': accepted,
-                'background_match': accepted,
+                'background_match': accepted
             }
             rows.append(row)
 
@@ -78,7 +77,7 @@ def run_null_pairs(bg_name: str) -> pd.DataFrame:
 
     summary = df.groupby(['bg', 'n_arcs'], as_index=False).agg(
         n_pairs=('pair', 'size'), n_background_matches=('background_match', 'sum'),
-        background_match_rate=('background_match', 'mean'),
+        background_match_rate=('background_match', 'mean')
     )
     summary.to_csv(f"{results_path}null_model_{bg_name}_summary.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time()-t0), "s")

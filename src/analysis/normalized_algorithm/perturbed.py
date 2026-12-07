@@ -1,5 +1,5 @@
 """
-A real structure is taken, damaged by a controlled amount, and aligned against the
+A real structure is taken, damaged by a controlled amount and aligned against the
 original.
 
 For one RNA family and each hand-picked base structure of that family,
@@ -52,10 +52,10 @@ def perturb(
     bonds: list[Arc],
     kind: str,
     rate: float,
-    rng: random.Random,
+    rng: random.Random
 ) -> tuple[list[Arc], set[Arc]]:
     """
-    Damage a structure, and report which arcs were left alone.
+    Damage a structure and report which arcs were left alone.
 
     Args:
         bonds: the arcs to perturb.
@@ -125,7 +125,7 @@ def select_bases() -> list[tuple[str, str, list[int]]]:
     for dataset, n in (
         ('5S_PK', 5),
         ('5S_PKF', 2),
-        ('16S', 3),
+        ('16S', 3)
     ):
         d = load_sequences(dataset)
 
@@ -137,10 +137,12 @@ def select_bases() -> list[tuple[str, str, list[int]]]:
     return bases
 
 
+
 def run_perturbed(fam_name: str) -> pd.DataFrame:
     """
     Run the perturbed experiment for a given RNA family.
     """
+
     selected_based = [b for b in select_bases() if b[0] == fam_name]
 
     rows: list[dict[str, str | int | float | None]] = []
@@ -209,7 +211,7 @@ def run_perturbed(fam_name: str) -> pd.DataFrame:
                         'recovered_original_coverage': metrics['n_correct_pairs'] / len(seq),
                         'n_original_arcs_changed_or_deleted': len(seq) - len(truth),
                         **metrics,
-                        **m,    # precision, recall, region_recall_A/B, iou_A/B
+                        **m    # precision, recall, region_recall_A/B, iou_A/B
                     }
 
                     rows.append(row)
@@ -231,7 +233,7 @@ def run_perturbed(fam_name: str) -> pd.DataFrame:
             mean_arc_f1=('arc_f1', 'mean'),
             mean_original_motif_coverage=('original_motif_coverage', 'mean'),
             mean_recovered_original_coverage=('recovered_original_coverage', 'mean'),
-            qualification_rate=('qualifies', 'mean'),
+            qualification_rate=('qualifies', 'mean')
         )
 
     else:
@@ -239,7 +241,7 @@ def run_perturbed(fam_name: str) -> pd.DataFrame:
             'n_trials', 'n_eligible_references', 'n_defined_precision',
             'mean_arc_precision', 'mean_arc_recall', 'mean_arc_f1',
             'mean_original_motif_coverage', 'mean_recovered_original_coverage',
-            'qualification_rate',
+            'qualification_rate'
         ])
 
     summary = attempted.merge(summary, on=keys, how='left')

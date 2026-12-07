@@ -6,7 +6,7 @@ BEFORE the motif (to its left). Plant the same motif with `c_A` = `c` and `c_B` 
 For every motif kind ('hairpin' or 'hpk', an H-type pseudoknot) x size (16 or 24
 arcs) x `delta` (0, 1, 2, 3, 5, 10, 20) x trial:
   1. draw background sizes `nA` and `nB` (30-50 arcs each) and the context `c_A`,
-  2. plant the motif with `plant()`: after `c_A` closed arcs in A, and after
+  2. plant the motif with `plant()`: after `c_A` closed arcs in A and after
      `c_A` + `delta` in B,
   3. align the two structural sequences with `local_align()` and score the
      alignment against the known truth.
@@ -28,6 +28,7 @@ os.makedirs(results_path, exist_ok=True)
 # Configuration
 pk: dict[str, float] = {'nested': 0.0, 'pk': 0.7}
 TR: int = 100
+
 
 
 def run_context_shift(bg_name: str) -> pd.DataFrame:
@@ -55,7 +56,7 @@ def run_context_shift(bg_name: str) -> pd.DataFrame:
 
                     cA: int = rng.randint(0, min(nA, nB - delta))
 
-                    # Same motif, contexts cA and cA + delta.
+                    # Same motif, contexts cA and cA + delta
                     seqA: list[int]
                     tA: list[int]
                     seqA, tA = plant(nA, rel, L, rng, pk[bg_name], cA)
@@ -76,7 +77,7 @@ def run_context_shift(bg_name: str) -> pd.DataFrame:
                         'length': len(res.matched_pairs),
                         'agreement': res.structural_agreement,
                         'qualifies': int(qualifies(res)),
-                        **m,    # precision, recall, region_recall_A/B, iou_A/B
+                        **m    # precision, recall, region_recall_A/B, iou_A/B
                     }
                     rows.append(row)
 

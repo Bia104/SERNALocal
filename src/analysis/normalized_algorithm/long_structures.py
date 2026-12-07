@@ -18,8 +18,7 @@ import time
 import os
 import pandas as pd
 
-from analysis.validation_lib import BASE, qualifies, to_seq, gen_decoy, helix_lengths, span_metrics, binary_auc, load_sequences
-from src.main.algorithms.normalized_algorithm import local_align, NormalizedLocalAlignment
+from analysis.validation_lib import to_seq, gen_decoy, helix_lengths, binary_auc, load_sequences, alignment_row
 from src.main.serna_porting.structural_rebase import rebase, simulate
 
 
@@ -27,27 +26,6 @@ from src.main.serna_porting.structural_rebase import rebase, simulate
 results_path: str = "../results/normalized/long_structures/"
 os.makedirs(results_path, exist_ok=True)
 
-
-
-def alignment_row(label: str, a: str, b: str,
-                  x: list[int], y: list[int]) -> dict[str, str | int | float | None]:
-    """Align a pair and collect its common validation measurements."""
-
-    result: NormalizedLocalAlignment = local_align(x, y, **BASE)
-    row: dict[str, str | int | float | None] = {
-        'label': label,
-        'a': a,
-        'b': b,
-        'len_a': len(x),
-        'len_b': len(y),
-        'score': result.score,
-        'length': len(result.matched_pairs),
-        'agreement': result.structural_agreement,
-        'qualifies': int(qualifies(result)),
-    }
-
-    row.update(span_metrics(result, len(x), len(y)))
-    return row
 
 
 def run_compare_16s(part: str) -> pd.DataFrame:
@@ -159,7 +137,7 @@ def summarize_family_discrimination(positive: pd.DataFrame, control: pd.DataFram
            for group, data in (('positive', positive), ('control', control))
            for col in ('coverage_a', 'coverage_b', 'matched_coverage_a', 'matched_coverage_b')},
         **{f'family_level_discrimination_auc_{col}': binary_auc(positive[col], control[col])
-           for col in ('score', 'length', 'agreement')},
+           for col in ('score', 'length', 'agreement')}
     }
 
 

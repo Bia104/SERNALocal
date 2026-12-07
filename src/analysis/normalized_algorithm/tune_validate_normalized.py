@@ -19,7 +19,7 @@ os.makedirs(results_path, exist_ok=True)
 json_paths = {
             "5S_PKF": "../../../utils/parsed_structures/5S_PKF.json",
             "5S_PK": "../../../utils/parsed_structures/5S_PK.json",
-            "16S": "../../../utils/parsed_structures/16S.json",
+            "16S": "../../../utils/parsed_structures/16S.json"
 }
 
 
@@ -141,7 +141,7 @@ class LocalAlignParamTuner:
                 "b_start": result.b_range[0],
                 "b_end": result.b_range[1],
                 "len_seqA": len(seqA),
-                "len_seqB": len(seqB),
+                "len_seqB": len(seqB)
             })
 
         return rows
@@ -152,11 +152,11 @@ class LocalAlignParamTuner:
         self,
         params: dict = None,
         min_length: int = 15,
-        min_structural_agreement: float = 0.81,
+        min_structural_agreement: float = 0.81
     ) -> pd.DataFrame:
         """
         Runs `evaluate()` with a single fixed parameter set over every
-        pair, and returns the full per-pair results tagged with `role`.
+        pair and returns the full per-pair results tagged with `role`.
         """
 
         params = params if params is not None else self.DEFAULT_PARAMS
@@ -178,12 +178,12 @@ class LocalAlignParamTuner:
         totals = df.groupby("pair_type").agg(
             n_total=("length", "size"), n_qualifying=("qualifies", "sum"),
             mean_agreeing_positions_all=("agreeing_positions", "mean"),
-            mean_agreeing_positions_accepted_all=("accepted_agreeing_positions", "mean"),
+            mean_agreeing_positions_accepted_all=("accepted_agreeing_positions", "mean")
         )
 
         qualified = df[df["qualifies"]].groupby("pair_type").agg(
             avg_length=("length", "mean"), avg_agreement=("structural_agreement", "mean"),
-            mean_agreeing_positions_qualified=("agreeing_positions", "mean"),
+            mean_agreeing_positions_qualified=("agreeing_positions", "mean")
         )
 
         summary = totals.join(qualified)
@@ -200,7 +200,7 @@ class LocalAlignParamTuner:
             avg_length=("length", "mean"),
             avg_agreement=("structural_agreement", "mean"),
             mean_agreeing_positions_all=("agreeing_positions", "mean"),
-            mean_agreeing_positions_accepted_all=("accepted_agreeing_positions", "mean"),
+            mean_agreeing_positions_accepted_all=("accepted_agreeing_positions", "mean")
         )
 
         print(summary.to_string())
@@ -218,7 +218,7 @@ class LocalAlignParamTuner:
         min_length: int,
         min_structural_agreement: float,
         rank_by: str = "constrained",
-        max_negative_qualification_rate: float = 0.02,
+        max_negative_qualification_rate: float = 0.02
     ) -> pd.DataFrame:
         """
         Try every combination of the given parameter values. For each
@@ -240,7 +240,7 @@ class LocalAlignParamTuner:
         # Evaluation
         df, primary_key = self.run_grid(
             match_scores, mismatch_penalties, gap_penalties, diff_thresholds,
-            primary_group, min_length, min_structural_agreement,
+            primary_group, min_length, min_structural_agreement
         )
 
         sort_col = f"combined_{primary_key}"
@@ -254,7 +254,7 @@ class LocalAlignParamTuner:
                 df,
                 sort_col=sort_col,
                 rank_by=rank_by,
-                max_negative_qualification_rate=max_negative_qualification_rate,
+                max_negative_qualification_rate=max_negative_qualification_rate
             )
 
         self.warn_if_flat(df)
@@ -269,7 +269,7 @@ class LocalAlignParamTuner:
         diff_thresholds: list[float],
         primary_group: str,
         min_length: int,
-        min_structural_agreement: float,
+        min_structural_agreement: float
     ) -> tuple[pd.DataFrame, str]:
         """
         Runs every combination through `evaluate()` and returns the
@@ -292,7 +292,7 @@ class LocalAlignParamTuner:
                     "match_score": ms,
                     "mismatch_penalty": mp,
                     "gap_penalty": gp,
-                    "diff_threshold": dt,
+                    "diff_threshold": dt
                 }
             )
 
@@ -301,7 +301,7 @@ class LocalAlignParamTuner:
 
             row = {
                 "match_score": ms, "mismatch_penalty": mp,
-                "gap_penalty": gp, "diff_threshold": dt,
+                "gap_penalty": gp, "diff_threshold": dt
             }
 
             pair_types = sorted(set(e["pair_type"] for e in evals))
@@ -365,7 +365,7 @@ class LocalAlignParamTuner:
         df: pd.DataFrame,
         sort_col: str,
         rank_by: str,
-        max_negative_qualification_rate: float,
+        max_negative_qualification_rate: float
     ) -> pd.DataFrame:
         """
         Use the original macro-averaged negative rate for the constraint/frontier.
@@ -393,7 +393,7 @@ class LocalAlignParamTuner:
             frontier = LocalAlignParamTuner._pareto_frontier(
                 df,
                 value_col=sort_col,
-                cost_col="qualification_rate_negative_macro",
+                cost_col="qualification_rate_negative_macro"
             )
             return frontier.sort_values(sort_col, ascending=False)
 
@@ -454,7 +454,7 @@ class LocalAlignParamTuner:
     def sweep_thresholds(
             df: pd.DataFrame,
             min_lengths: list[int],
-            min_agreements: list[float],
+            min_agreements: list[float]
     ) -> pd.DataFrame:
         """
         Scans the two qualification thresholds, `min_length` and `min_agreement`, over ONE set of alignments.
@@ -478,7 +478,7 @@ class LocalAlignParamTuner:
                 "n_negative_qualifying": int(
                     ((neg["length"] >= min_length)
                      & (neg["structural_agreement"] >= min_agreement)).sum()
-                ),
+                )
             })
 
         return pd.DataFrame(rows)
@@ -523,7 +523,7 @@ def run_validate() -> pd.DataFrame:
 def run_tune(primary_group: str = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """
     Loads structures from `json_paths`, runs `run_grid()` over a tuning grid,
-    ranks them by all available criteria, and writes the results to CSV and prints the top combinations.
+    ranks them by all available criteria, writes the results to CSV and prints the top combinations.
     """
 
     t = get_tuner()
@@ -539,7 +539,7 @@ def run_tune(primary_group: str = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.
         diff_thresholds=[0.02, 0.03, 0.05, 0.08, 0.10, 0.15],
         primary_group=primary_group,
         min_length=15,
-        min_structural_agreement=0.81,
+        min_structural_agreement=0.81
     )
 
     raw_df.to_csv(f"{results_path}local_align_param_search_all.csv", index=False)
@@ -552,7 +552,7 @@ def run_tune(primary_group: str = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.
 
     results = t.rank(
         raw_df, sort_col=sort_col,
-        rank_by="constrained", max_negative_qualification_rate=0.02,
+        rank_by="constrained", max_negative_qualification_rate=0.02
     )
     t.warn_if_flat(results)
 
@@ -569,7 +569,7 @@ def run_tune(primary_group: str = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.
     print("Pareto results:")
     cols = [
         "match_score", "mismatch_penalty", "gap_penalty", "diff_threshold",
-        sort_col, "qualification_rate_negative_macro", "qualification_rate_negative_pooled", "qualification_rate_negative_max",
+        sort_col, "qualification_rate_negative_macro", "qualification_rate_negative_pooled", "qualification_rate_negative_max"
     ]
     print(all_results[cols].to_string(index=False))
     return raw_df, results, all_results
@@ -586,7 +586,7 @@ def run_threshold_sweep() -> pd.DataFrame:
     out = t.sweep_thresholds(
         df,
         min_lengths=[8, 10, 12, 15, 20],
-        min_agreements=[0.5, 0.7, 0.81, 0.9, 1.0],
+        min_agreements=[0.5, 0.7, 0.81, 0.9, 1.0]
     )
     out.to_csv(f"{results_path}local_align_threshold_sweep.csv", index=False)
     print(out.to_string(index=False))

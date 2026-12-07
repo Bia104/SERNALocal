@@ -9,7 +9,7 @@ For one background type, for every motif kind, motif size and trial:
      the two structural sequences with `local_align()`,  and score the alignment
      against the known truth.
   3. NULL pair (size-matched): generate two fresh random structures with the
-     SAME arc counts as the planted pair but no shared motif, and align those.
+     SAME arc counts as the planted pair but no shared motif and align those.
      There is no truth to score there, so the truth metrics are left empty.
 """
 
@@ -25,7 +25,6 @@ from src.main.algorithms.normalized_algorithm import local_align
 
 results_path: str = "../results/normalized/planted_motifs/"
 os.makedirs(results_path, exist_ok=True)
-
 
 
 # Configuration
@@ -89,7 +88,7 @@ def run_planted_motifs(bg_name: str) -> pd.DataFrame:
                     'qualifies': int(accepted),
                     'background_match': None,
                     **metrics,
-                    **m,    # precision, recall, region_recall_A/B, iou_A/B
+                    **m    # precision, recall, region_recall_A/B, iou_A/B
                 }
 
                 rows.append(planted_row)
@@ -122,7 +121,7 @@ def run_planted_motifs(bg_name: str) -> pd.DataFrame:
                     **arc_metrics(null_res, None, qualified=null_accepted),
                     'precision': None, 'recall': None,
                     'region_recall_A': None, 'region_recall_B': None,
-                    'iou_A': None, 'iou_B': None,
+                    'iou_A': None, 'iou_B': None
                 }
 
                 rows.append(null_row)
@@ -160,7 +159,7 @@ def summarize_planted(df: pd.DataFrame) -> pd.DataFrame:
             'planted_qualification_rate': p.qualifies.mean(),
             'background_match_rate': n.background_match.mean(),
             **{f'planted_vs_null_auc_{col}': binary_auc(p[col], n[col])
-               for col in ('score', 'length', 'agreement')},
+               for col in ('score', 'length', 'agreement')}
         })
     return pd.DataFrame(rows)
 
