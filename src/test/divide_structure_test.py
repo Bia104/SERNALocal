@@ -7,7 +7,7 @@ from src.main.serna_porting.structural_sequence import WeakBond, RNASecondaryStr
 
 
 def make_structure(pairs):
-    """Helper: build a finalised RNASecondaryStructure from (left, right) tuples."""
+    """Helper: build a finalized RNASecondaryStructure from (left, right) tuples."""
     s = RNASecondaryStructure()
     for left, right in pairs:
         s.add_bond(WeakBond(left, right))
