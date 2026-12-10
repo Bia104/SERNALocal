@@ -146,8 +146,9 @@ class RNASecondaryStructure:
         self.p = [0] * (self.size + 1)  # 1-based
 
         for b in self.bonds:
-            self.p[b.left] = b.right
-            self.p[b.right] = b.left
+            if self.p is not None:
+                self.p[b.left] = b.right
+                self.p[b.right] = b.left
 
 
     def is_pseudoknotted(self) -> bool:

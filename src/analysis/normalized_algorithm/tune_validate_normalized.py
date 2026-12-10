@@ -13,7 +13,7 @@ from main.algorithms.normalized_algorithm import local_align
 
 
 results_path = "../results/normalized/tuning/"
-os.makedirs(results_path, exist_ok=True)
+os.makedirs(f"{results_path}summaries", exist_ok=True)
 
 
 json_paths = {
@@ -515,7 +515,7 @@ def run_validate() -> pd.DataFrame:
     df.to_csv(out_path, index=False)
 
     print()
-    t.summarize(df).to_csv(f"{results_path}local_align_validation_summary.csv")
+    t.summarize(df).to_csv(f"{results_path}summaries/local_align_validation_summary.csv")
     return df
 
 

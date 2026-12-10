@@ -21,7 +21,7 @@ from analysis.validation_lib import Interval, to_seq, gen_decoy, helix_lengths, 
 
 
 results_path: str = "../results/norm_win/search/"
-os.makedirs(results_path, exist_ok=True)
+os.makedirs(f"{results_path}summaries", exist_ok=True)
 
 
 # Configuration
@@ -294,7 +294,7 @@ def run_location_check(search_results: pd.DataFrame, source_index: int) -> pd.Da
 
     positive = search_results[search_results.label == 'pos'].copy()
     positive.to_csv(f'{results_path}location_check_{source_index}.csv', index=False)
-    summarize_localization(positive).to_csv(f'{results_path}localization_summary_{source_index}.csv', index=False)
+    summarize_localization(positive).to_csv(f'{results_path}summaries/localization_summary_{source_index}.csv', index=False)
 
     return positive
 

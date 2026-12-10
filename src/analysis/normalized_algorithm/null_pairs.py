@@ -21,7 +21,7 @@ from main.algorithms.normalized_algorithm import local_align
 
 
 results_path: str = "../results/normalized/null_pairs/"
-os.makedirs(results_path, exist_ok=True)
+os.makedirs(f"{results_path}summaries", exist_ok=True)
 
 
 # Configuration
@@ -79,7 +79,7 @@ def run_null_pairs(bg_name: str) -> pd.DataFrame:
         n_pairs=('pair', 'size'), n_background_matches=('background_match', 'sum'),
         background_match_rate=('background_match', 'mean')
     )
-    summary.to_csv(f"{results_path}null_model_{bg_name}_summary.csv", index=False)
+    summary.to_csv(f"{results_path}summaries/null_model_{bg_name}_summary.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time()-t0), "s")
     return df
 

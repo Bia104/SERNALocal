@@ -25,7 +25,7 @@ from analysis.validation_lib import auc, qualifies, load_sequences, score_patter
 
 
 results_path: str = "../results/norm_win/real-negatives/"
-os.makedirs(results_path, exist_ok=True)
+os.makedirs(f"{results_path}summaries", exist_ok=True)
 
 
 # Configuration
@@ -211,7 +211,7 @@ def run_real_pairs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 
     full_df.to_csv(f"{results_path}full_length.csv", index=False)
     crop_df.to_csv(f"{results_path}matched_length.csv", index=False)
-    summary.to_csv(f"{results_path}reference_group_discrimination_summary.csv", index=False)
+    summary.to_csv(f"{results_path}summaries/reference_group_discrimination_summary.csv", index=False)
 
     print(summary.to_string(index=False))
     return full_df, crop_df, summary

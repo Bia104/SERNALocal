@@ -28,7 +28,7 @@ from src.main.serna_porting.structural_rebase import simulate
 
 
 results_path = "../results/normalized/perturbed/"
-os.makedirs(results_path, exist_ok=True)
+os.makedirs(f"{results_path}summaries", exist_ok=True)
 
 
 #Configuration
@@ -250,7 +250,7 @@ def run_perturbed(fam_name: str) -> pd.DataFrame:
         summary[col] = summary[col].fillna(0).astype(int)
 
     summary['n_skipped_too_short'] = summary.n_attempted - summary.n_trials
-    summary.to_csv(f"{results_path}perturbed_{fam_name}_summary.csv", index=False)
+    summary.to_csv(f"{results_path}summaries/perturbed_{fam_name}_summary.csv", index=False)
 
     print("Saved", len(rows), "rows in", round(time.time() - t0), "s")
     return df

@@ -24,7 +24,7 @@ from src.main.serna_porting.structural_rebase import rebase, simulate
 
 
 results_path: str = "../results/normalized/long_structures/"
-os.makedirs(results_path, exist_ok=True)
+os.makedirs(f"{results_path}summaries", exist_ok=True)
 
 
 
@@ -154,4 +154,4 @@ if __name__ == "__main__":
                               (pos23, neg_full), (pos23, neg_crop))
                  if not p.empty and not n.empty]
 
-    pd.DataFrame(summaries).to_csv(f"{results_path}family_level_discrimination_summary.csv", index=False)
+    pd.DataFrame(summaries).to_csv(f"{results_path}summaries/family_level_discrimination_summary.csv", index=False)
