@@ -225,7 +225,7 @@ def reference_matching(regions, ta, tb):
 
             if min(ia,ib)>=IOU: options.append(r); ious[m,r]=(ia,ib)
 
-        edges.append(sorted(options,key=lambda r:(-sum(ious[m,r]),r)))
+        edges.append(sorted(options, key=lambda k:(-sum(ious[m,k]), k)))
 
     owners={}
 

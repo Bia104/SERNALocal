@@ -25,7 +25,6 @@ from analysis.validation_lib import to_seq, gen_decoy, helix_lengths, binary_auc
 from src.main.serna_porting.structural_rebase import rebase, simulate
 
 
-
 results_path: Path = RESULTS_DIR / "normalized" / "long_structures"
 os.makedirs(results_path / "summaries", exist_ok=True)
 

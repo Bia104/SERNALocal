@@ -22,7 +22,6 @@ from analysis.validation_lib import Arc, BASE, NormalizedLocalAlignment, gen_arc
 from main.algorithms.normalized_algorithm import local_align
 
 
-
 results_path: Path = RESULTS_DIR / "normalized" / "null_pairs"
 os.makedirs(results_path / "summaries", exist_ok=True)
 

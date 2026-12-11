@@ -40,7 +40,7 @@ def parse(mol: str = struct_name[0]) -> None:
     if not os.path.exists(results_path):
         os.makedirs(results_path)
 
-    transform_db_folder(f"{folder_path}/structures/{mol}", mol)
+    transform_db_folder(folder_path / "structures" / mol, mol)
 
 
 
@@ -51,8 +51,8 @@ def parse_cores(mol: str = struct_name[0]) -> None:
     A no-op if `mol` is already present in that file.
     """
 
-    path: str = f"{folder_path}/cores"
-    json_path: str = f"{path}/avg_cores.json"
+    path: Path = folder_path / "cores"
+    json_path: Path = path / "avg_cores.json"
 
     avg: list[int] = find_average_core(path, mol)
 
@@ -73,7 +73,7 @@ def parse_cores(mol: str = struct_name[0]) -> None:
 
 ### SUPPORTING METHODS
 
-def transform_db_folder(parse_path: str, mol: str) -> None:
+def transform_db_folder(parse_path: Path, mol: str) -> None:
     """
     Parse every .db file in `parse_path` into an RNASecondaryStructure and
     write each one's structural sequence out on a collective `<mol>.json` in
@@ -92,7 +92,7 @@ def transform_db_folder(parse_path: str, mol: str) -> None:
             continue
 
         try:
-            filepath: str = os.path.join(parse_path, f)
+            filepath: Path = parse_path / f
 
             with open(filepath, "r") as file:
                 content: list[str] = file.read().strip().splitlines()
@@ -112,7 +112,7 @@ def transform_db_structures(structures: dict[str, list[str]], mol: str, ext: lis
     into the `results_path/analysis/<mol>.json` file instead.
     """
 
-    analyzed_path: str = f"{results_path}/{mol}.json" if not analysis else f"{results_path}/analysis/{mol}.json"
+    analyzed_path: Path = results_path / f"{mol}.json" if not analysis else results_path / "analysis" / f"{mol}.json"
 
     results: dict[str, str] = {}
     current_structures: dict[str, list[str]] = json.load(open(analyzed_path)) if os.path.exists(analyzed_path) else {}
@@ -149,7 +149,7 @@ def transform_single(structure: list[str], e: str) -> list[int]:
 
 
 
-def find_average_core(path: str, mol: str) -> list[int]:
+def find_average_core(path: Path, mol: str) -> list[int]:
     """
     Find the average core structure of `mol` and return it as a structural sequence.
     Also parses all of `mol`'s core structures and saves them in `results_path/<mol>.core.json`.
@@ -157,13 +157,13 @@ def find_average_core(path: str, mol: str) -> list[int]:
 
     structures: dict[str, str] = {}
 
-    for f in os.listdir(f"{path}/{mol}"):
+    for f in os.listdir(path / mol):
 
         if f.endswith(".gitkeep"):
             continue
 
         try:
-            filepath: str = os.path.join(f"{path}/{mol}", f)
+            filepath: Path = path / mol / f
 
             with open(filepath, "r") as file:
                 content: list[str] = file.read().strip()
@@ -198,7 +198,7 @@ def _ensure_structure_folders() -> None:
 
     for folder in ("structures", "cores"):
         for structure_type in structure_types:
-            os.makedirs(f"{folder_path}/{folder}/{structure_type}", exist_ok=True)
+            os.makedirs(folder_path / folder / structure_type, exist_ok=True)
 
 
 

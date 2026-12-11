@@ -20,13 +20,16 @@ import os
 
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
 from src.analysis.windowed_metrics import plant_perturbed, window_candidates, window_evaluation, prefixed, summarize_paired, discrimination
 from src.main.serna_porting.structural_rebase import rebase, simulate
 from src.analysis.validation_lib import gen_arcs_index_space, make_motif, to_seq, gen_decoy, helix_lengths, load_sequences
 
 
-results_path = "../results/windowed/robustness/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "windowed" / "robustness"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -119,9 +122,9 @@ def run_synthetic(*, trials: int = 60) -> pd.DataFrame:
         print(f"done size {motif_size} {time.time() - started:.0f}s", flush=True)
 
     df=pd.DataFrame(rows)
-    df.to_csv(f"{results_path}synthetic.csv",index=False)
+    df.to_csv(results_path / "synthetic.csv",index=False)
 
-    summarize_paired(df,['size','mode','m'],['single','multi','multi_minnorm','multi_testnorm','mobile']).to_csv(f"{results_path}summaries/synthetic_summary.csv",index=False)
+    summarize_paired(df,['size','mode','m'],['single','multi','multi_minnorm','multi_testnorm','mobile']).to_csv(results_path / "summaries" / "synthetic_summary.csv",index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
 
     return df
@@ -204,7 +207,7 @@ def run_real(
 
     # Save
     df=pd.DataFrame(rows)
-    df.to_csv(f"{results_path}real_{source_index}.csv",index=False)
+    df.to_csv(results_path / f"real_{source_index}.csv",index=False)
 
     summaries=[]
 
@@ -220,7 +223,7 @@ def run_real(
             row["conditional_recovery"] = eligible.loc[eligible[f"{method}_accepted"]==1,f"{method}_expected_recovery"].mean()
             summaries.append(row)
 
-    pd.DataFrame(summaries).to_csv(f"{results_path}summaries/real_{source_index}_summary.csv",index=False)
+    pd.DataFrame(summaries).to_csv(results_path / "summaries" / f"real_{source_index}_summary.csv",index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
 
     return df

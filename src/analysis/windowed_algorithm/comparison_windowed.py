@@ -11,17 +11,20 @@ import time
 
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR, ANALYSIS_DATA_DIR
 from src.main.algorithms.windowed_algorithms import fixed_window_transform, mobile_window_transform
 
 
-path: str = "../results/windowed/base_comparison/"
+path: Path = RESULTS_DIR / "windowed" / "base_comparison"
 os.makedirs(path, exist_ok=True)
 
 
-with open("../../../utils/parsed_structures/analysis/5S_PKF.json", "r") as f:
+with open(ANALYSIS_DATA_DIR / "5S_PKF.json", "r") as f:
     PKF = json.load(f)
 
-with open("../../../utils/parsed_structures/analysis/5S_PK.json", "r") as f:
+with open(ANALYSIS_DATA_DIR / "5S_PK.json", "r") as f:
     PK = json.load(f)
 
 
@@ -31,6 +34,7 @@ test_sequences: list[list[int]] = [
     [1, 2, 1, 1, 1],
     [1, 3, 5, 1, 8]
 ]
+
 
 
 def iterate(items, mobile: bool):
@@ -70,8 +74,8 @@ def iterate(items, mobile: bool):
 
 
 if __name__ == "__main__":
-    pd.DataFrame(iterate(PKF.items(), False)).to_csv(f"{path}PKF_fixed.csv", index=False)
-    pd.DataFrame(iterate(PKF.items(), True)).to_csv(f"{path}PKF_mobile.csv", index=False)
+    pd.DataFrame(iterate(PKF.items(), False)).to_csv(path / "PKF_fixed.csv", index=False)
+    pd.DataFrame(iterate(PKF.items(), True)).to_csv(path / "PKF_mobile.csv", index=False)
 
-    pd.DataFrame(iterate(PK.items(), False)).to_csv(f"{path}PK_fixed.csv", index=False)
-    pd.DataFrame(iterate(PK.items(), True)).to_csv(f"{path}PK_mobile.csv", index=False)
+    pd.DataFrame(iterate(PK.items(), False)).to_csv(path / "PK_fixed.csv", index=False)
+    pd.DataFrame(iterate(PK.items(), True)).to_csv(path / "PK_mobile.csv", index=False)

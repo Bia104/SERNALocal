@@ -13,14 +13,17 @@ import os
 
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
 from src.analysis.windowed_metrics import discrimination, classify_23s as category, join_sequences as join_structures
 from src.main.algorithms.windowed_algorithms import compute
 from src.main.serna_porting.structural_rebase import rebase
 from src.analysis.validation_lib import load_sequences
 
 
-results_path: str = "../results/windowed/homologs/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "windowed" / "homologs"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -157,7 +160,7 @@ def run_search(
 
     # Save
     df=pd.DataFrame(rows)
-    df.to_csv(f"{results_path}homologs_{source_index}_{part}.csv",index=False)
+    df.to_csv(results_path / f"homologs_{source_index}_{part}.csv",index=False)
 
     summaries=[]
     if not df.empty:
@@ -171,7 +174,7 @@ def run_search(
                     summaries.append(dict(source=source_id,frac=frac,group=group,method=col,
                                           **discrimination(p[col],n[col])))
 
-    pd.DataFrame(summaries).to_csv(f"{results_path}summaries/homologs_{source_index}_{part}_summary.csv",index=False)
+    pd.DataFrame(summaries).to_csv(results_path / "summaries" / f"homologs_{source_index}_{part}_summary.csv",index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
 
     return df

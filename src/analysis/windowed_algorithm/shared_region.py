@@ -23,16 +23,18 @@ import numpy as np
 import pandas as pd
 
 from numpy.typing import NDArray
+from pathlib import Path
 
-from src.main.algorithms.windowed_algorithms import MoleculeIndex, score_table, window_scores
+from src.paths import RESULTS_DIR
+from src.main.algorithms.windowed_algorithms import MoleculeIndex, score_table, window_scores, nested_sequence
 from src.main.serna_porting.structural_rebase import rebase, simulate
 from src.analysis.validation_lib import Arc, Interval, gen_arcs_index_space, make_motif, to_seq, load_sequences
-from src.analysis.windowed_metrics import merge_hits, region_metrics, stage_support, prefixed, reference_matching, nested_sequence, summarize_regions, plant_multi
+from src.analysis.windowed_metrics import merge_hits, region_metrics, stage_support, prefixed, reference_matching, summarize_regions, plant_multi
 
 
-results_path = "../results/windowed/shared_region/"
-os.makedirs(f"{results_path}calibration/", exist_ok=True)
-os.makedirs(f"{results_path}summaries/", exist_ok=True)
+results_path: Path = RESULTS_DIR / "windowed" / "shared_region"
+os.makedirs(results_path / "calibration", exist_ok=True)
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -74,7 +76,6 @@ CONFIGURATIONS: dict[str, dict[str, int | tuple[int, int] | str]] = {
 }
 
 STAGES: tuple[str   , ...] = ('synth', 'setA', 'setB', 'setB2', 'setC')
-
 
 
 
@@ -263,7 +264,7 @@ def run(config_name: str, eps: int) -> pd.DataFrame:
         "seed": [100000 + i for i in range(len(null_maxima))],
         "max_similarity": null_maxima,
         "hit": [int(m >= threshold - EPSILON) for m in null_maxima]
-    }).to_csv(f"{results_path}calibration/{prefix}_eps{eps}_calibration.csv", index=False)
+    }).to_csv(results_path / "calibration" / f"{prefix}_eps{eps}_calibration.csv", index=False)
 
     rows: list[dict[str, str | int | float]] = []
 
@@ -312,9 +313,9 @@ def run(config_name: str, eps: int) -> pd.DataFrame:
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}{prefix}_eps{eps}.csv", index=False)
+    df.to_csv(results_path / f"{prefix}_eps{eps}.csv", index=False)
 
-    summarize_regions(df, ["set"]).to_csv(f"{results_path}summaries/{prefix}_eps{eps}_summary.csv", index=False)
+    summarize_regions(df, ["set"]).to_csv(results_path / "summaries" / f"{prefix}_eps{eps}_summary.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
 
     return df
@@ -341,7 +342,7 @@ def run_null_calibration(
     pd.DataFrame({"eps": eps, "theta": threshold, "maxima": maxima,
                    "calibration_ok": int(ok), "calibration_fpr": fpr,
                    "calibration_hits": hits, "calibration_pairs": len(maxima)
-                  }).to_csv(f'{results_path}calibration/null_calibration_eps{eps}.csv', index=False)
+                  }).to_csv(results_path / "calibration" / f"null_calibration_eps{eps}.csv", index=False)
 
     print(f"Real-null calibration eps={eps}: threshold={threshold:.9f}, FPR={fpr:.2%}")
     return threshold, maxima
@@ -439,7 +440,7 @@ def run_real_null(
         raise ValueError("Invalid stage or trial range")
 
     calibration: dict = pd.read_csv(
-                                f'{results_path}calibration/null_calibration_eps{eps}.csv',
+                                results_path / 'calibration' / f'null_calibration_eps{eps}.csv',
                                 keep_default_na=False,
                                 na_values=[""]
                                 ).iloc[0].to_dict()
@@ -470,13 +471,12 @@ def run_real_null(
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}{stage}_eps{eps}_{start}_{end}.csv", index=False)
+    df.to_csv(results_path / f"{stage}_eps{eps}_{start}_{end}.csv", index=False)
 
-    summarize_regions(df, ["stage"]).to_csv(f"{results_path}summaries/{stage}_eps{eps}_{start}_{end}_summary.csv", index=False)
+    summarize_regions(df, ["stage"]).to_csv(results_path / "summaries" / f"{stage}_eps{eps}_{start}_{end}_summary.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
 
     return df
-
 
 
 

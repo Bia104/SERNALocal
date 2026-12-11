@@ -12,14 +12,17 @@ import os
 import time
 
 import pandas as pd
-from src.analysis.windowed_metrics import merge_hits, nested_sequence
 import numpy as np
 import numpy.typing as npt
 
-from src.main.algorithms.windowed_algorithms import MoleculeIndex, window_scores, score_table
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
+from src.analysis.windowed_metrics import merge_hits
+from src.main.algorithms.windowed_algorithms import MoleculeIndex, window_scores, score_table, nested_sequence
 
 
-results_path: str = "../results/windowed/scan_window/"
+results_path: Path = RESULTS_DIR / "windowed" / "scan_window"
 os.makedirs(results_path, exist_ok=True)
 
 
@@ -123,8 +126,8 @@ def run_window_size_scan() -> list[dict[str, int | float]]:
         rows.append(row)
 
     # Save
-    pd.DataFrame(rows).to_csv(f"{results_path}scan_windows.csv", index=False)
-    pd.DataFrame(details).to_csv(f"{results_path}scan_windows_pairs.csv",index=False)
+    pd.DataFrame(rows).to_csv(results_path / "scan_windows.csv", index=False)
+    pd.DataFrame(details).to_csv(results_path / "scan_windows_pairs.csv",index=False)
 
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
     return rows

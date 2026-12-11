@@ -17,16 +17,18 @@ import numpy as np
 
 from collections import Counter
 from typing import Callable
+from pathlib import Path
 
-from src.analysis.windowed_metrics import merge_hits, region_metrics, reference_matching, stage_support, prefixed, nested_sequence, summarize_regions, recovered_background_count, plant_multi
+from src.paths import RESULTS_DIR
+from src.analysis.windowed_metrics import merge_hits, region_metrics, reference_matching, stage_support, prefixed, summarize_regions, recovered_background_count, plant_multi
 from src.analysis.validation_lib import Arc, Interval, mean, load_sequences
 from src.main.serna_porting.structural_rebase import rebase, simulate
-from src.main.algorithms.windowed_algorithms import build_corpus, pair_hits
+from src.main.algorithms.windowed_algorithms import build_corpus, pair_hits, nested_sequence
 
 
-results_path: str = "../results/windowed/rarity/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
-os.makedirs(f"{results_path}calibration", exist_ok=True)
+results_path: Path = RESULTS_DIR / "windowed" / "rarity"
+os.makedirs(results_path / "summaries", exist_ok=True)
+os.makedirs(results_path / "calibration", exist_ok=True)
 
 
 # Configuration
@@ -82,7 +84,7 @@ def calibrate(w: int, corpus: Counter[bytes], lo_null: tuple[int, int]) -> int:
                                 n_calibration_pairs=len(mins),
                                 background_reporting_rate=curve[c],
                                 selected=int(c==cmax)) for c in GRID]
-                                    ).to_csv(f'{results_path}calibration/rarity_w{w}_calibration.csv',index=False)
+                                    ).to_csv(results_path / "calibration" / f"rarity_w{w}_calibration.csv",index=False)
 
     return cmax
 
@@ -163,7 +165,7 @@ def run(w: int) -> pd.DataFrame:
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}rarity_w{w}.csv", index=False)
+    df.to_csv(results_path / f"rarity_w{w}.csv", index=False)
 
     summary = summarize_regions(df,["rule","set"])
 
@@ -173,7 +175,7 @@ def run(w: int) -> pd.DataFrame:
                 lambda x: str(size) in x.split(',')).mean()) if r["set"]=="planted" else None
             for _,r in summary.iterrows()]
 
-    summary.to_csv(f"{results_path}summaries/rarity_w{w}_summary.csv",index=False)
+    summary.to_csv(results_path / "summaries" / f"rarity_w{w}_summary.csv",index=False)
     print("Saved", len(rows), "rows in", round(time.time() - t0), "s")
 
     return df

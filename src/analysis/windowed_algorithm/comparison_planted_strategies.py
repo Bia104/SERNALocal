@@ -18,12 +18,15 @@ import os
 
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
 from src.analysis.windowed_metrics import window_candidates, window_evaluation, prefixed, discrimination
 from src.analysis.validation_lib import gen_arcs_index_space, make_motif, plant, to_seq
 
 
-results_path: str = "../results/windowed/planted_comparison/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "windowed" / "planted_comparison"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -94,9 +97,9 @@ def run_planted(background: str, trials: int) -> pd.DataFrame:
         print(f'done {kind} {time.time() - started:.0f}s', flush=True)
 
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}planted_{background}.csv",index=False)
+    df.to_csv(results_path / f"planted_{background}.csv",index=False)
 
-    summarize(df,['bg','kind','size']).to_csv(f"{results_path}summaries/planted_{background}_summary.csv",index=False)
+    summarize(df,['bg','kind','size']).to_csv(results_path / "summaries" /" planted_{background}_summary.csv",index=False)
     return df
 
 
@@ -172,7 +175,7 @@ def run_padding(trials: int = 100) -> pd.DataFrame:
         print(f'done size {size} {time.time() - started:.0f}s', flush=True)
 
     df=pd.DataFrame(rows)
-    df.to_csv(f"{results_path}padding_sizes.csv",index=False)
+    df.to_csv(results_path / f"padding_sizes.csv",index=False)
 
     summaries=[]
 
@@ -196,8 +199,7 @@ def run_padding(trials: int = 100) -> pd.DataFrame:
             )
 
             summaries.append(summarize(combined,['size','padding','jump','strategy']))
-
-    pd.concat(summaries,ignore_index=True).to_csv(f"{results_path}summaries/padding_sizes_summary.csv",index=False)
+    pd.concat(summaries,ignore_index=True).to_csv(results_path / "summaries" / "padding_sizes_summary.csv",index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
 
     return df

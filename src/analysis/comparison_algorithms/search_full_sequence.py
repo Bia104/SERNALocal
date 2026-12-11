@@ -13,10 +13,8 @@ from src.paths import ANALYSIS_DATA_DIR, RESULTS_DIR
 from src.main.algorithms.distance_algorithms import serna_local_similarity
 
 
-
 path: Path = RESULTS_DIR / "base_algorithm" / "full_sequence_search"
 os.makedirs(path, exist_ok=True)
-
 
 
 with open(ANALYSIS_DATA_DIR / "16S.json", "r") as f:

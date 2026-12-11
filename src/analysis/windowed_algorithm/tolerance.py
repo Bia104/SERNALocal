@@ -17,14 +17,17 @@ import os
 
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
 from src.analysis.windowed_metrics import plant_perturbed, fast_candidates, window_evaluation, prefixed, traceback_diagnostics, summarize_paired, discrimination, classify_23s, join_sequences
 from src.analysis.validation_lib import Arc, gen_arcs_index_space, make_motif, to_seq, load_sequences
 from src.main.serna_porting.structural_rebase import rebase
 from src.main.algorithms.windowed_algorithms import MoleculeIndex, max_similarity
 
 
-results_path: str = "../results/windowed/tolerance/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "windowed" / "tolerance"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -112,9 +115,9 @@ def run_synthetic(size: int) -> pd.DataFrame:
 
     # Save
     df=pd.DataFrame(rows)
-    df.to_csv(f"{results_path}synthetic_{size}.csv",index=False)
+    df.to_csv(results_path / f"synthetic_{size}.csv",index=False)
 
-    summarize_paired(df,['size','mode','m'],[f't{eps}' for eps in SYNTHETIC_EPS]).to_csv(f"{results_path}summaries/synthetic_{size}_summary.csv",index=False)
+    summarize_paired(df,['size','mode','m'],[f't{eps}' for eps in SYNTHETIC_EPS]).to_csv(results_path / "summaries" / f"synthetic_{size}_summary.csv",index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
     return df
 
@@ -198,7 +201,7 @@ def run_real(
 
     # Save
     df=pd.DataFrame(rows)
-    df.to_csv(f"{results_path}tolerance_real_{source_index}.csv",index=False)
+    df.to_csv(results_path / f"tolerance_real_{source_index}.csv",index=False)
 
     summaries=[]
     for frac,g in df.groupby('frac'):
@@ -214,7 +217,7 @@ def run_real(
                                           **discrimination(p[col],n[col]),max_control_similarity=n[col].max(),
                                           descriptive_above_observed_control_max_rate=(p[col]>n[col].max()).mean() if len(n) else None))
 
-    pd.DataFrame(summaries).to_csv(f"{results_path}summaries/tolerance_real_{source_index}_summary.csv",index=False)
+    pd.DataFrame(summaries).to_csv(results_path / "summaries" / f"tolerance_real_{source_index}_summary.csv",index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
     return df
 
