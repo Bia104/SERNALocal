@@ -19,11 +19,6 @@ IOU = .5
 
 
 
-def nested_sequence(n, rng):
-    arcs, _ = gen_arcs_index_space(n, rng, 0.0)
-    return to_seq([(a+1,b+1) for a,b in arcs])[0]
-
-
 def window_candidates(molecule, pattern, width, jump=1, *, query_normalized=False):
     """(start, inclusive end, score) using the original standard scorer."""
 

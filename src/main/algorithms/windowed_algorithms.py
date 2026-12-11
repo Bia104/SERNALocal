@@ -20,7 +20,7 @@ import numpy as np
 from collections import Counter
 from numpy.typing import NDArray
 
-from src.analysis.windowed_metrics import nested_sequence
+from src.analysis.validation_lib import gen_arcs_index_space, to_seq
 from src.main.algorithms.distance_algorithms import serna_local_similarity
 from src.main.serna_porting.structural_rebase import rebase, simulate
 
@@ -298,3 +298,8 @@ def pair_hits(A: list[int], B: list[int], w: int,
             hits.append((i, j, corpus.get(key, 0), len(set(VA[i].tolist()))))
 
     return hits
+
+
+def nested_sequence(n, rng):
+    arcs, _ = gen_arcs_index_space(n, rng, 0.0)
+    return to_seq([(a+1,b+1) for a,b in arcs])[0]

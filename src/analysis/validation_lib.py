@@ -18,7 +18,6 @@ from typing import Any
 
 from src.paths import ANALYSIS_DATA_DIR
 from src.main.algorithms.normalized_algorithm import NormalizedLocalAlignment, local_align
-from src.main.algorithms.windowed_algorithms import mobile_window_transform
 from src.main.serna_porting.structural_sequence import WeakBond, build_structural_sequence
 
 
@@ -114,23 +113,6 @@ def to_seq(bonds: list[Arc]) -> tuple[list[int], list[Arc]]:
     seq: list[int] = build_structural_sequence(wb)
     ordered: list[Arc] = sorted(bonds, key=lambda b: b[1])
     return seq, ordered
-
-
-def score_pattern(pattern: list[int], target: list[int]) -> tuple[list[float], float | None, NormalizedLocalAlignment]:
-    """
-    Score one query against one target with both alignment methods.
-
-    Return the ordered window similarities, their maximum and the
-    normalized alignment computed with the baseline parameters.
-    """
-
-    scores: list[float] = (
-        [window["similarity"] for window in mobile_window_transform(target, pattern, 1)]
-        if target and pattern else []
-    )
-
-    old: NormalizedLocalAlignment = local_align(pattern, target, **BASE)
-    return scores, max(scores) if scores else None, old
 
 
 def alignment_row(

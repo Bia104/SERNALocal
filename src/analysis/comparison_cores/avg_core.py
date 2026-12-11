@@ -11,18 +11,21 @@ import os
 import json
 import pandas
 
+from pathlib import Path
+
+from src.paths import CORES_DIR, ANALYSIS_DATA_DIR, RESULTS_DIR
 from src.main.algorithms.distance_algorithms import serna_local_similarity
 from src.main.algorithms.windowed_algorithms import mobile_window_transform
 
 
-path: str = "../results/cores/avg_cores/"
+path: Path = RESULTS_DIR / "cores" / "avg_cores"
 os.makedirs(path, exist_ok=True)
 
 
-with open("../../../utils/cores/avg_cores.json", "r") as f:
+with open(CORES_DIR / "avg_cores.json", "r") as f:
     cores = json.load(f)
 
-with open("../../../utils/parsed_structures/analysis/16S.core.json", "r") as f:
+with open(ANALYSIS_DATA_DIR / "16S.core.json", "r") as f:
      cores_16S = json.load(f)
 
 
@@ -59,5 +62,5 @@ for name, molecule in cores_16S.items():
 
 
 if __name__ == "__main__":
-    pandas.DataFrame(full_results).to_csv(f"{path}full.csv", index=False)
-    pandas.DataFrame(divided_results).to_csv(f"{path}divided.csv", index=False)
+    pandas.DataFrame(full_results).to_csv(path / "full.csv", index=False)
+    pandas.DataFrame(divided_results).to_csv(path / "divided.csv", index=False)
