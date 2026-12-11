@@ -12,6 +12,8 @@ from src.main.serna_porting.structural_sequence import (RNASecondaryStructure, p
                                                         parse_dotbracket, build_structural_sequence)
 
 
+analysis: bool = False
+
 # Paths
 folder_path: str = "../../utils"
 results_path: str = "../../utils/parsed_structures"
@@ -29,16 +31,15 @@ struct_name: list[str] = [
 
 def parse(mol: str = struct_name[0]) -> None:
     """
-    Ensure `{results_path}/{mol}.json` exists, generating it via `transform_db_folder()`
-    if it doesn't and parses all the `mol` folder in SERNA notation.
-    A no-op if the file's already there.
+    Generates or updates `{results_path}/{mol}.json` it via `transform_db_folder()`,
+    parsing all the `mol` folder into SERNA notation.
     """
 
     if not os.path.exists(results_path):
         os.makedirs(results_path)
 
-    if not os.path.exists(f"{results_path}/{mol}.json"):
-        transform_db_folder(f"{folder_path}/structures/{mol}", mol)
+    transform_db_folder(f"{folder_path}/structures/{mol}", mol)
+
 
 
 def parse_cores(mol: str = struct_name[0]) -> None:
@@ -56,6 +57,7 @@ def parse_cores(mol: str = struct_name[0]) -> None:
     if os.path.exists(json_path):
         with open(json_path, "r") as file:
             data: dict[str, list[int]] = json.load(file)
+
     else:
         data: dict[str, list[int]] = {}
 
@@ -73,15 +75,19 @@ def transform_db_folder(parse_path: str, mol: str) -> None:
     """
     Parse every .db file in `parse_path` into an RNASecondaryStructure and
     write each one's structural sequence out on a collective `<mol>.json` in
-    `results_path`.
+    `results_path`. If `analysis` is True, parse into the `results_path/analysis`
+    folder instead.
     """
 
     structures: dict[str, list[str]] = {}
     ext: list[str] = []
 
     for f in os.listdir(parse_path):
-
         ext.append(f.split(".")[-1])
+
+        if ext[-1] == "gitkeep":
+            ext.pop()
+            continue
 
         try:
             filepath: str = os.path.join(parse_path, f)
@@ -97,42 +103,28 @@ def transform_db_folder(parse_path: str, mol: str) -> None:
         transform_db_structures(structures, mol, ext)
 
 
-
-def find_average_core(path: str, mol: str) -> list[int]:
-    """
-    Find the average core structure of `mol` and return it as a structural sequence.
-    Also parses all of `mol`'s core structures and saves them in `results_path/<mol>.core.json`.
-    """
-
-    structures: dict[str, str] = {}
-
-    for f in os.listdir(f"{path}/{mol}"):
-
-        if f.endswith(".txt"):
-            filepath: str = os.path.join(f"{path}/{mol}", f)
-
-            with open(filepath, "r") as file:
-                content: str = file.read().strip()
-                structures[f] = content
-
-    avg: str = Counter(structures.items()).most_common(1)[0][0]
-    transform_db_structures(structures, f"{mol}.core", ["db"] * len(structures))
-    return transform_single(avg[1], ".db")
-
-
 def transform_db_structures(structures: dict[str, list[str]], mol: str, ext: list[str]) -> None:
     """
     Parse a list of raw structures string into a list of structural sequences
-    and saves them in `results_path/<mol>.json`.
+    and saves them in `results_path/<mol>.json`. If `analysis` is True, parse
+    into the `results_path/analysis/<mol>.json` file instead.
     """
 
+    analyzed_path: str = f"{results_path}/{mol}.json" if not analysis else f"{results_path}/analysis/{mol}.json"
+
     results: dict[str, str] = {}
+    current_structures: dict[str, list[str]] = json.load(open(analyzed_path)) if os.path.exists(analyzed_path) else {}
 
     for e, (name, structure) in enumerate(structures.items()):
+
+        if name in current_structures:
+            print(f"Skipping {name}, already processed")
+            continue
+
         results[name] = transform_single(structure, ext[e])
         print(f"Processed {name} successfully")
 
-    with open(f"{results_path}/{mol}.json", "w") as f:
+    with open(analyzed_path, "w") as f:
         json.dump(results, f, indent=4)
 
 
@@ -151,3 +143,49 @@ def transform_single(structure: list[str], e: str) -> list[int]:
             raise ValueError(f"Unsupported file extension: {e}")
 
     return build_structural_sequence(parsed)
+
+
+
+
+def find_average_core(path: str, mol: str) -> list[int]:
+    """
+    Find the average core structure of `mol` and return it as a structural sequence.
+    Also parses all of `mol`'s core structures and saves them in `results_path/<mol>.core.json`.
+    """
+
+    structures: dict[str, str] = {}
+
+    for f in os.listdir(f"{path}/{mol}"):
+
+        if f.endswith(".gitkeep"):
+            continue
+
+        try:
+            filepath: str = os.path.join(f"{path}/{mol}", f)
+
+            with open(filepath, "r") as file:
+                content: list[str] = file.read().strip()
+                structures[f] = content
+
+        except Exception as e:
+            print(f"Error processing {f}: {e}")
+
+    avg: str = Counter(structures.items()).most_common(1)[0][0]
+
+    transform_db_structures(structures, f"{mol}.core", ["db"] * len(structures))
+
+    return transform_single(avg[1], ".db")
+
+
+
+# Toggle Analysis Flag
+
+def toggle_analysis() -> None:
+    """
+    Toggle the `analysis` flag, which controls whether to parse in the `analysis` folder or not.
+    """
+
+    global analysis
+
+    analysis = not analysis
+    print("Analysis mode is now", "ON" if analysis else "OFF")

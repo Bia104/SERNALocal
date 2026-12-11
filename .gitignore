@@ -219,7 +219,25 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-
-/utils/*
 /src/analysis/results/*
 test.sh
+
+/utils/*
+!/utils/cores/
+!/utils/parsed_structures/
+!/utils/structures/
+
+# Allow the avg_cores.json file
+!/utils/cores/avg_cores.json
+
+# Allow the parsed structures jsons
+!/utils/parsed_structures/**
+
+# Create folders for cores and structures, but ignore their contents
+/utils/cores/**
+!/utils/cores/*/
+!/utils/cores/*/.gitkeep
+
+/utils/structures/**
+!/utils/structures/*/
+!/utils/structures/*/.gitkeep

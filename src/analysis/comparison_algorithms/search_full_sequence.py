@@ -14,13 +14,13 @@ path = "../results/base_algorithm/full_sequence_search/"
 os.makedirs(path, exist_ok=True)
 
 
-with open("../../../utils/16S.json", "r") as f:
+with open("../../../utils/parsed_structures/analysis/16S.json", "r") as f:
     S16 = json.load(f)
 
-with open("../../../utils/5S_PKF.json", "r") as f:
+with open("../../../utils/parsed_structures/analysis/5S_PKF.json", "r") as f:
     PKF = json.load(f)
 
-with open("../../../utils/5S_PK.json", "r") as f:
+with open("../../../utils/parsed_structures/analysis/5S_PK.json", "r") as f:
     PK = json.load(f)
 
 

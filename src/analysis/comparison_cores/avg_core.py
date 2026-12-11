@@ -22,7 +22,7 @@ os.makedirs(path, exist_ok=True)
 with open("../../../utils/cores/avg_cores.json", "r") as f:
     cores = json.load(f)
 
-with open("../../../utils/parsed_structures/16S.core.json", "r") as f:
+with open("../../../utils/parsed_structures/analysis/16S.core.json", "r") as f:
      cores_16S = json.load(f)
 
 

@@ -55,7 +55,7 @@ def mean(values: list[float] | bool) -> float:
 
 def load_sequences(path: str) -> dict[str, list[int]]:
     """Load a JSON mapping of structure IDs to structural sequences."""
-    return json.load(open(f'../../../utils/parsed_structures/{path}.json'))
+    return json.load(open(f'../../../utils/parsed_structures/analysis/{path}.json'))
 
 
 def crosses(x: Arc, y: Arc) -> bool:
