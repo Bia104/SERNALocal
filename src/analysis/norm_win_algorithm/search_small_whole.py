@@ -19,7 +19,7 @@ from pathlib import Path
 from src.paths import RESULTS_DIR
 from src.main.algorithms.windowed_algorithms import mobile_window_transform
 from src.main.serna_porting.structural_rebase import rebase, simulate
-from analysis.validation_lib import Interval, to_seq, gen_decoy, helix_lengths, auc, load_sequences, interval_iou, alignment_row
+from src.analysis.validation_lib import Interval, to_seq, gen_decoy, helix_lengths, auc, load_sequences, interval_iou, alignment_row
 
 
 results_path: Path = RESULTS_DIR / "norm_win" / "search"

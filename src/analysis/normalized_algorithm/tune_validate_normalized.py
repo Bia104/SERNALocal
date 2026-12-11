@@ -12,7 +12,7 @@ import pandas as pd
 from pathlib import Path
 
 from src.paths import RESULTS_DIR, ANALYSIS_DATA_DIR
-from main.algorithms.normalized_algorithm import local_align
+from src.main.algorithms.normalized_algorithm import local_align
 
 
 results_path: Path = RESULTS_DIR / "normalized" / "tuning"

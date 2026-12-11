@@ -24,7 +24,7 @@ import pandas as pd
 from pathlib import Path
 
 from src.paths import RESULTS_DIR
-from analysis.validation_lib import BASE, Arc, qualifies, score_vs_truth, to_seq, arc_metrics, load_sequences
+from src.analysis.validation_lib import BASE, Arc, qualifies, score_vs_truth, to_seq, arc_metrics, load_sequences
 from src.main.algorithms.normalized_algorithm import local_align, NormalizedLocalAlignment
 from src.main.serna_porting.structural_rebase import simulate
 

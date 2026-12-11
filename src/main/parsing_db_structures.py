@@ -114,12 +114,11 @@ def transform_db_structures(structures: dict[str, list[str]], mol: str, ext: lis
 
     analyzed_path: Path = results_path / f"{mol}.json" if not analysis else results_path / "analysis" / f"{mol}.json"
 
-    results: dict[str, str] = {}
-    current_structures: dict[str, list[str]] = json.load(open(analyzed_path)) if os.path.exists(analyzed_path) else {}
+    results: dict[str, list[int]] = json.load(open(analyzed_path)) if os.path.exists(analyzed_path) else {}
 
     for e, (name, structure) in enumerate(structures.items()):
 
-        if name in current_structures:
+        if name in results:
             print(f"Skipping {name}, already processed")
             continue
 

@@ -3,6 +3,7 @@ Test suite for distance_algorithms.py.
 """
 
 import io
+
 from contextlib import redirect_stdout
 
 from src.main.algorithms.distance_algorithms import (

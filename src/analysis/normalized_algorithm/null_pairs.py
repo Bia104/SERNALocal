@@ -18,8 +18,8 @@ import time
 from pathlib import Path
 
 from src.paths import RESULTS_DIR
-from analysis.validation_lib import Arc, BASE, NormalizedLocalAlignment, gen_arcs_index_space, qualifies, to_seq
-from main.algorithms.normalized_algorithm import local_align
+from src.analysis.validation_lib import Arc, BASE, NormalizedLocalAlignment, gen_arcs_index_space, qualifies, to_seq
+from src.main.algorithms.normalized_algorithm import local_align
 
 
 results_path: Path = RESULTS_DIR / "normalized" / "null_pairs"

@@ -2,7 +2,7 @@
 Test suite for local_alignment.py
 """
 
-from main.algorithms.normalized_algorithm import local_align, normalize
+from src.main.algorithms.normalized_algorithm import local_align, normalize
 
 
 def test_normalize_maps_values_into_zero_one_range():

@@ -6,9 +6,10 @@ directly from .db strings.
 
 import bisect
 import string
-import pandas as pd
-from io import StringIO
 
+import pandas as pd
+
+from io import StringIO
 from dataclasses import dataclass
 from typing import Optional, Union
 

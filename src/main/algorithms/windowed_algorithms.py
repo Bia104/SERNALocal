@@ -14,6 +14,7 @@ Three windowing strategies are provided:
 - The NumPy implementation rebases many windows at once and computes
   batched local scores.
 """
+
 import random
 import numpy as np
 

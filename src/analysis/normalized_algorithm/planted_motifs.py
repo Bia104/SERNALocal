@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 from src.paths import RESULTS_DIR
-from analysis.validation_lib import BASE, Arc, NormalizedLocalAlignment, gen_arcs_index_space, make_motif, plant, qualifies, score_vs_truth, to_seq, binary_auc, arc_metrics
+from src.analysis.validation_lib import BASE, Arc, NormalizedLocalAlignment, gen_arcs_index_space, make_motif, plant, qualifies, score_vs_truth, to_seq, binary_auc, arc_metrics
 from src.main.algorithms.normalized_algorithm import local_align
 
 

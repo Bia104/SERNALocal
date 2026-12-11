@@ -4,7 +4,7 @@ Test suite for structural_sequence.py.
 
 import pytest
 
-from main.serna_porting.structural_sequence import (
+from src.main.serna_porting.structural_sequence import (
     WeakBond,
     RNASecondaryStructure,
     RNAInputFileParserException,

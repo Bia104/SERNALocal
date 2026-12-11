@@ -21,7 +21,7 @@ import pandas as pd
 from pathlib import Path
 
 from src.paths import RESULTS_DIR
-from analysis.validation_lib import to_seq, gen_decoy, helix_lengths, binary_auc, load_sequences, alignment_row
+from src.analysis.validation_lib import to_seq, gen_decoy, helix_lengths, binary_auc, load_sequences, alignment_row
 from src.main.serna_porting.structural_rebase import rebase, simulate
 
 
