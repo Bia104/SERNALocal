@@ -236,8 +236,6 @@ test.sh
 # Create folders for cores and structures, but ignore their contents
 /utils/cores/**
 !/utils/cores/*/
-!/utils/cores/*/.gitkeep
 
 /utils/structures/**
 !/utils/structures/*/
-!/utils/structures/*/.gitkeep

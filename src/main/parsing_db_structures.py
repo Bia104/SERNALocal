@@ -178,7 +178,7 @@ def find_average_core(path: str, mol: str) -> list[int]:
 
 
 
-# Toggle Analysis Flag
+# Toggle Analysis Flag and Main
 
 def toggle_analysis() -> None:
     """
@@ -189,3 +189,16 @@ def toggle_analysis() -> None:
 
     analysis = not analysis
     print("Analysis mode is now", "ON" if analysis else "OFF")
+
+
+def _ensure_structure_folders() -> None:
+    structure_types = ("16S", "16S_Bio", "23S", "5S_PK", "5S_PKF")
+
+    for folder in ("structures", "cores"):
+        for structure_type in structure_types:
+            os.makedirs(f"{folder_path}/{folder}/{structure_type}", exist_ok=True)
+
+
+
+if __name__ == "__main__":
+    _ensure_structure_folders()
