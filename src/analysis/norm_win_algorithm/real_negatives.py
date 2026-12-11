@@ -16,16 +16,18 @@ import random
 
 import pandas as pd
 
+from pathlib import Path
 from collections.abc import Iterator
 
+from src.paths import RESULTS_DIR
 from src.main.serna_porting.structural_rebase import rebase
-from src.main.algorithms.normalized_algorithm import NormalizedLocalAlignment
-from analysis.validation_lib import auc, qualifies, load_sequences, score_pattern
+from src.main.algorithms.normalized_algorithm import NormalizedLocalAlignment, local_align
+from src.main.algorithms.windowed_algorithms import mobile_window_transform
+from analysis.validation_lib import auc, qualifies, load_sequences, BASE
 
 
-
-results_path: str = "../results/norm_win/real-negatives/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "norm_win" / "real-negatives"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -39,6 +41,23 @@ CROP_SEED: int = 77
 
 PATTERN_NAMES: tuple[str, str] = ("slice5", "slice3")  # slide from the 5' end or the 3' end of the source structure
 
+
+
+def score_pattern(pattern: list[int], target: list[int]) -> tuple[list[float], float | None, NormalizedLocalAlignment]:
+    """
+    Score one query against one target with both alignment methods.
+
+    Return the ordered window similarities, their maximum and the
+    normalized alignment computed with the baseline parameters.
+    """
+
+    scores: list[float] = (
+        [window["similarity"] for window in mobile_window_transform(target, pattern, 1)]
+        if target and pattern else []
+    )
+
+    old: NormalizedLocalAlignment = local_align(pattern, target, **BASE)
+    return scores, max(scores) if scores else None, old
 
 
 def score_crops(
@@ -209,9 +228,9 @@ def run_real_pairs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     crop_df = pd.DataFrame(crop_rows)
     summary = summarize_discrimination(full_df, crop_df)
 
-    full_df.to_csv(f"{results_path}full_length.csv", index=False)
-    crop_df.to_csv(f"{results_path}matched_length.csv", index=False)
-    summary.to_csv(f"{results_path}summaries/reference_group_discrimination_summary.csv", index=False)
+    full_df.to_csv(results_path / "full_length.csv", index=False)
+    crop_df.to_csv(results_path / "matched_length.csv", index=False)
+    summary.to_csv(results_path / "summaries" / "reference_group_discrimination_summary.csv", index=False)
 
     print(summary.to_string(index=False))
     return full_df, crop_df, summary

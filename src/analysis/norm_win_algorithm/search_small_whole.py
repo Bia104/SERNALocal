@@ -14,14 +14,16 @@ import time
 import os
 
 import pandas as pd
+from pathlib import Path
 
+from src.paths import RESULTS_DIR
 from src.main.algorithms.windowed_algorithms import mobile_window_transform
 from src.main.serna_porting.structural_rebase import rebase, simulate
 from analysis.validation_lib import Interval, to_seq, gen_decoy, helix_lengths, auc, load_sequences, interval_iou, alignment_row
 
 
-results_path: str = "../results/norm_win/search/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "norm_win" / "search"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -275,11 +277,11 @@ def run_search(source_index: int, reference_intervals: dict[tuple[str, float, st
         print(f'frac {fraction} done {time.time() - started:.0f}s', flush=True)
 
     df = pd.DataFrame(rows)
-    df.to_csv(f'{results_path}search_local_{source_index}.csv', index=False)
+    df.to_csv(results_path / f'search_local_{source_index}.csv', index=False)
 
     run_location_check(df, source_index)
     summarize_discrimination(df[df.label == 'pos'], df[df.label == 'neg'], 'decoy').to_csv(
-        f'{results_path}decoy_discrimination_{source_index}.csv', index=False)
+        results_path / f'decoy_discrimination_{source_index}.csv', index=False)
 
     print('Saved', len(rows), 'rows in', round(time.time() - started), 's')
     return df
@@ -293,8 +295,8 @@ def run_location_check(search_results: pd.DataFrame, source_index: int) -> pd.Da
         raise ValueError('New per-pair output required; rerun run_search first.')
 
     positive = search_results[search_results.label == 'pos'].copy()
-    positive.to_csv(f'{results_path}location_check_{source_index}.csv', index=False)
-    summarize_localization(positive).to_csv(f'{results_path}summaries/localization_summary_{source_index}.csv', index=False)
+    positive.to_csv(results_path / f'location_check_{source_index}.csv', index=False)
+    summarize_localization(positive).to_csv(results_path / "summaries" / f'localization_summary_{source_index}.csv', index=False)
 
     return positive
 
@@ -333,7 +335,7 @@ def run_23s_negatives(source_index: int) -> pd.DataFrame:
         print(f'23S fraction {fraction} done {time.time() - started:.0f}s', flush=True)
 
     df = pd.DataFrame(rows)
-    df.to_csv(f'{results_path}23s_negatives_{source_index}.csv', index=False)
+    df.to_csv(results_path / f'23s_negatives_{source_index}.csv', index=False)
 
     print('Saved', len(rows), '23S comparisons in', round(time.time() - started), 's')
     return df
@@ -345,4 +347,4 @@ if __name__ == '__main__':
     for i, search in enumerate(searches):
         controls = run_23s_negatives(i)
         summarize_discrimination(search[search.label == 'pos'], controls, '23S').to_csv(
-            f'{results_path}23s_discrimination_{i}.csv', index=False)
+            results_path / "summaries" / f'23s_discrimination_{i}.csv', index=False)
