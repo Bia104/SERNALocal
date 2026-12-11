@@ -17,11 +17,14 @@ import random
 import time
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
 from src.analysis.validation_lib import BASE, Arc, make_motif, qualifies, score_vs_truth, plant
 from src.main.algorithms.normalized_algorithm import local_align, NormalizedLocalAlignment
 
 
-results_path: str = "../results/normalized/context_shift/"
+results_path: Path = RESULTS_DIR / "normalized" / "context_shift"
 os.makedirs(results_path, exist_ok=True)
 
 
@@ -85,7 +88,7 @@ def run_context_shift(bg_name: str) -> pd.DataFrame:
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}context_shift_{bg_name}.csv", index=False)
+    df.to_csv(results_path / f"context_shift_{bg_name}.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time() - t0), "s")
     return df
 

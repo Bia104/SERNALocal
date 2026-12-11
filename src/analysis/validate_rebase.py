@@ -24,7 +24,7 @@ path = RESULTS_DIR
 os.makedirs(path, exist_ok=True)
 
 
-structures_path = STRUCTURES_DIR
+structures_path = STRUCTURES_DIR / "16S"
 limit = 20
 
 
@@ -128,7 +128,7 @@ def iterate(structures: dict[str, str]) -> list[dict]:
 
 if __name__ == "__main__":
     computed_rows = iterate(contents)
-    pd.DataFrame(computed_rows).to_csv(f"{path}16S_rebase_validation.csv", index=False)
+    pd.DataFrame(computed_rows).to_csv(RESULTS_DIR / "16S_rebase_validation.csv", index=False)
 
     n_ok = sum(1 for r in computed_rows if r.get("match"))
     print(f"{n_ok}/{len(computed_rows)} structures matched.")

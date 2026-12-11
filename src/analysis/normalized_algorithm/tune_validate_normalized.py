@@ -9,17 +9,20 @@ import random
 import itertools
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR, ANALYSIS_DATA_DIR
 from main.algorithms.normalized_algorithm import local_align
 
 
-results_path = "../results/normalized/tuning/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "normalized" / "tuning"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
-json_paths = {
-            "5S_PKF": "../../../utils/parsed_structures/5S_PKF.json",
-            "5S_PK": "../../../utils/parsed_structures/5S_PK.json",
-            "16S": "../../../utils/parsed_structures/16S.json"
+json_paths: dict[str, Path] = {
+            "5S_PKF": ANALYSIS_DATA_DIR / "5S_PKF.json",
+            "5S_PK": ANALYSIS_DATA_DIR / "5S_PK.json",
+            "16S": ANALYSIS_DATA_DIR / "16S.json"
 }
 
 
@@ -511,11 +514,10 @@ def run_validate() -> pd.DataFrame:
     print()
 
     df = t.validate(min_length=min_length, min_structural_agreement=min_structural_agreement)
-    out_path = f"{results_path}local_align_validation_pairs.csv"
-    df.to_csv(out_path, index=False)
+    df.to_csv(results_path / "local_align_validation_pairs.csv", index=False)
 
     print()
-    t.summarize(df).to_csv(f"{results_path}summaries/local_align_validation_summary.csv")
+    t.summarize(df).to_csv(results_path / "summaries" / "local_align_validation_summary.csv", index=False)
     return df
 
 
@@ -542,7 +544,7 @@ def run_tune(primary_group: str = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.
         min_structural_agreement=0.81
     )
 
-    raw_df.to_csv(f"{results_path}local_align_param_search_all.csv", index=False)
+    raw_df.to_csv(results_path / "local_align_param_search_all.csv", index=False)
 
     sort_col = f"combined_{primary_key}"
 
@@ -556,7 +558,7 @@ def run_tune(primary_group: str = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.
     )
     t.warn_if_flat(results)
 
-    results.to_csv(f"{results_path}local_align_param_search.csv", index=False)
+    results.to_csv(results_path / "local_align_param_search.csv", index=False)
     print()
     print("Top combinations:")
     print(results.head(10).to_string(index=False))
@@ -564,7 +566,7 @@ def run_tune(primary_group: str = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.
     all_results = t.rank(raw_df, sort_col=sort_col, rank_by="pareto",
                                max_negative_qualification_rate=0.02)
 
-    all_results.to_csv(f"{results_path}local_align_param_search_pareto.csv", index=False)
+    all_results.to_csv(results_path / "local_align_param_search_pareto.csv", index=False)
     print()
     print("Pareto results:")
     cols = [
@@ -588,13 +590,13 @@ def run_threshold_sweep() -> pd.DataFrame:
         min_lengths=[8, 10, 12, 15, 20],
         min_agreements=[0.5, 0.7, 0.81, 0.9, 1.0]
     )
-    out.to_csv(f"{results_path}local_align_threshold_sweep.csv", index=False)
+    out.to_csv(results_path / "local_align_threshold_sweep.csv", index=False)
     print(out.to_string(index=False))
     return out
 
 
 
-## EXECUTION - UNCOMMENT ONE OF THE FOLLOWING LINES TO RUN VALIDATION OR TUNING
+## EXECUTION - COMMENT TUNE OUT IF YOU ONLY WANT VALIDATION AND THRESHOLD SWEEP (run_tune() is slow)
 
 if __name__ == "__main__":
     run_validate()

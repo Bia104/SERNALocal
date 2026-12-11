@@ -21,14 +21,16 @@ import random
 import time
 import pandas as pd
 
+from pathlib import Path
 
+from src.paths import RESULTS_DIR
 from analysis.validation_lib import BASE, Arc, qualifies, score_vs_truth, to_seq, arc_metrics, load_sequences
 from src.main.algorithms.normalized_algorithm import local_align, NormalizedLocalAlignment
 from src.main.serna_porting.structural_rebase import simulate
 
 
-results_path = "../results/normalized/perturbed/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "normalized" / "perturbed"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 #Configuration
@@ -220,7 +222,7 @@ def run_perturbed(fam_name: str) -> pd.DataFrame:
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}perturbed_{fam_name}.csv", index=False)
+    df.to_csv(results_path / f"perturbed_{fam_name}.csv", index=False)
 
     keys = ['family', 'kind', 'rate']
     attempted = pd.DataFrame([dict(zip(keys, key), n_attempted=count)
@@ -250,7 +252,7 @@ def run_perturbed(fam_name: str) -> pd.DataFrame:
         summary[col] = summary[col].fillna(0).astype(int)
 
     summary['n_skipped_too_short'] = summary.n_attempted - summary.n_trials
-    summary.to_csv(f"{results_path}summaries/perturbed_{fam_name}_summary.csv", index=False)
+    summary.to_csv(results_path / "summaries" / f"perturbed_{fam_name}_summary.csv", index=False)
 
     print("Saved", len(rows), "rows in", round(time.time() - t0), "s")
     return df

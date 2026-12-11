@@ -18,13 +18,16 @@ import time
 import os
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
 from analysis.validation_lib import to_seq, gen_decoy, helix_lengths, binary_auc, load_sequences, alignment_row
 from src.main.serna_porting.structural_rebase import rebase, simulate
 
 
 
-results_path: str = "../results/normalized/long_structures/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "normalized" / "long_structures"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 
@@ -55,7 +58,7 @@ def run_compare_16s(part: str) -> pd.DataFrame:
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}long_alignment_{part}.csv", index=False)
+    df.to_csv(results_path / f"long_alignment_{part}.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
     return df
 
@@ -117,7 +120,7 @@ def run_compare_23s(mode: str, start: int, end: int) -> pd.DataFrame:
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}long_alignment_{mode}_{start}_{end}.csv", index=False)
+    df.to_csv(results_path / f"long_alignment_{mode}_{start}_{end}.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time() - started), "s")
     return df
 
@@ -154,4 +157,4 @@ if __name__ == "__main__":
                               (pos23, neg_full), (pos23, neg_crop))
                  if not p.empty and not n.empty]
 
-    pd.DataFrame(summaries).to_csv(f"{results_path}summaries/family_level_discrimination_summary.csv", index=False)
+    pd.DataFrame(summaries).to_csv(results_path / "summaries" / f"family_level_discrimination_summary.csv", index=False)

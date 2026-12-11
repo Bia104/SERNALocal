@@ -19,12 +19,15 @@ import os
 import random
 import time
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
 from analysis.validation_lib import BASE, Arc, NormalizedLocalAlignment, gen_arcs_index_space, make_motif, plant, qualifies, score_vs_truth, to_seq, binary_auc, arc_metrics
 from src.main.algorithms.normalized_algorithm import local_align
 
 
-results_path: str = "../results/normalized/planted_motifs/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "normalized" / "planted_motifs"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -130,8 +133,8 @@ def run_planted_motifs(bg_name: str) -> pd.DataFrame:
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}planted_motifs_{bg_name}.csv", index=False)
-    summarize_planted(df).to_csv(f"{results_path}summaries/planted_motifs_{bg_name}_summary.csv", index=False)
+    df.to_csv(results_path / f"planted_motifs_{bg_name}.csv", index=False)
+    summarize_planted(df).to_csv(results_path / "summaries" / f"planted_motifs_{bg_name}_summary.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time() - t0), "s")
     return df
 

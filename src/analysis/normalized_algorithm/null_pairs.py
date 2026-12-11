@@ -15,13 +15,16 @@ import os
 import random
 import time
 
+from pathlib import Path
+
+from src.paths import RESULTS_DIR
 from analysis.validation_lib import Arc, BASE, NormalizedLocalAlignment, gen_arcs_index_space, qualifies, to_seq
 from main.algorithms.normalized_algorithm import local_align
 
 
 
-results_path: str = "../results/normalized/null_pairs/"
-os.makedirs(f"{results_path}summaries", exist_ok=True)
+results_path: Path = RESULTS_DIR / "normalized" / "null_pairs"
+os.makedirs(results_path / "summaries", exist_ok=True)
 
 
 # Configuration
@@ -73,13 +76,13 @@ def run_null_pairs(bg_name: str) -> pd.DataFrame:
 
     # Save
     df = pd.DataFrame(rows)
-    df.to_csv(f"{results_path}null_model_{bg_name}.csv", index=False)
+    df.to_csv(results_path / f"null_model_{bg_name}.csv", index=False)
 
     summary = df.groupby(['bg', 'n_arcs'], as_index=False).agg(
         n_pairs=('pair', 'size'), n_background_matches=('background_match', 'sum'),
         background_match_rate=('background_match', 'mean')
     )
-    summary.to_csv(f"{results_path}summaries/null_model_{bg_name}_summary.csv", index=False)
+    summary.to_csv(results_path / "summaries" / f"null_model_{bg_name}_summary.csv", index=False)
     print("Saved", len(rows), "rows in", round(time.time()-t0), "s")
     return df
 
