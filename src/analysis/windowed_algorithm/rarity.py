@@ -15,14 +15,13 @@ import os
 import pandas as pd
 import numpy as np
 
-from numpy.typing import NDArray
 from collections import Counter
 from typing import Callable
 
 from src.analysis.windowed_metrics import merge_hits, region_metrics, reference_matching, stage_support, prefixed, nested_sequence, summarize_regions, recovered_background_count, plant_multi
 from src.analysis.validation_lib import Arc, Interval, mean, load_sequences
 from src.main.serna_porting.structural_rebase import rebase, simulate
-from src.main.algorithms.windowed_algorithms import MoleculeIndex
+from src.main.algorithms.windowed_algorithms import build_corpus, pair_hits
 
 
 results_path: str = "../results/windowed/rarity/"
@@ -31,56 +30,11 @@ os.makedirs(f"{results_path}calibration", exist_ok=True)
 
 
 # Configuration
-N_CORP: int = 2500
 N_CAL: int = 200
 N_TEST: int = 100
 GRID: tuple[int, ...] = (0, 1, 2, 3, 5, 10, 20, 50, 100, 200, 500)
 NO_HIT: int = 10**9
 
-
-
-def keys_of(windows: NDArray[np.integer]) -> list[bytes]:
-    """Encode each rebased window as a hashable exact-match key."""
-
-    return [row.tobytes() for row in windows.astype(np.int16)]
-
-
-def build_corpus(w: int, s23: dict[str, list[int]]) -> Counter[bytes]:
-    """Count window occurrences in synthetic structures and real 23S RNA."""
-
-    corpus: Counter[bytes] = Counter()
-
-    for i in range(N_CORP):
-        rng: random.Random = random.Random(300000 + i)
-        sequence: list[int] = nested_sequence(rng.randint(90, 160), rng)
-        corpus.update(keys_of(MoleculeIndex(sequence).windows(w)))
-
-    for sequence in s23.values():
-        corpus.update(keys_of(MoleculeIndex(sequence).windows(w)))
-
-    return corpus
-
-
-
-def pair_hits(A: list[int], B: list[int], w: int,
-              corpus: Counter[bytes]) -> list[tuple[int, int, int, int]]:
-    """Find all exact window matches, annotated with rarity and complexity."""
-
-    VA: NDArray[np.integer] = MoleculeIndex(A).windows(w)
-    VB: NDArray[np.integer] = MoleculeIndex(B).windows(w)
-
-    kb: dict[bytes, list[int]] = {}
-
-    for j, key in enumerate(keys_of(VB)):
-        kb.setdefault(key, []).append(j)
-
-    hits: list[tuple[int, int, int, int]] = []
-
-    for i, key in enumerate(keys_of(VA)):
-        for j in kb.get(key, []):
-            hits.append((i, j, corpus.get(key, 0), len(set(VA[i].tolist()))))
-
-    return hits
 
 
 def regions(hs, w):

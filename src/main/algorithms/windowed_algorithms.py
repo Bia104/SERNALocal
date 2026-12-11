@@ -14,13 +14,18 @@ Three windowing strategies are provided:
 - The NumPy implementation rebases many windows at once and computes
   batched local scores.
 """
-
+import random
 import numpy as np
 
+from collections import Counter
+from numpy.typing import NDArray
+
+from src.analysis.windowed_metrics import nested_sequence
 from src.main.algorithms.distance_algorithms import serna_local_similarity
 from src.main.serna_porting.structural_rebase import rebase, simulate
 
 
+N_CORP: int = 2500
 WindowResult = dict[str, list[int] | float | str]
 
 
@@ -248,3 +253,48 @@ def max_similarity(
             result = (similarity, length, best_start)
 
     return result
+
+
+
+def keys_of(windows: NDArray[np.integer]) -> list[bytes]:
+    """Encode each rebased window as a hashable exact-match key."""
+
+    return [row.tobytes() for row in windows.astype(np.int16)]
+
+
+def build_corpus(w: int, s23: dict[str, list[int]]) -> Counter[bytes]:
+    """Count window occurrences in synthetic structures and real 23S RNA."""
+
+    corpus: Counter[bytes] = Counter()
+
+    for i in range(N_CORP):
+        rng: random.Random = random.Random(300000 + i)
+        sequence: list[int] = nested_sequence(rng.randint(90, 160), rng)
+        corpus.update(keys_of(MoleculeIndex(sequence).windows(w)))
+
+    for sequence in s23.values():
+        corpus.update(keys_of(MoleculeIndex(sequence).windows(w)))
+
+    return corpus
+
+
+
+def pair_hits(A: list[int], B: list[int], w: int,
+              corpus: Counter[bytes]) -> list[tuple[int, int, int, int]]:
+    """Find all exact window matches, annotated with rarity and complexity."""
+
+    VA: NDArray[np.integer] = MoleculeIndex(A).windows(w)
+    VB: NDArray[np.integer] = MoleculeIndex(B).windows(w)
+
+    kb: dict[bytes, list[int]] = {}
+
+    for j, key in enumerate(keys_of(VB)):
+        kb.setdefault(key, []).append(j)
+
+    hits: list[tuple[int, int, int, int]] = []
+
+    for i, key in enumerate(keys_of(VA)):
+        for j in kb.get(key, []):
+            hits.append((i, j, corpus.get(key, 0), len(set(VA[i].tolist()))))
+
+    return hits
