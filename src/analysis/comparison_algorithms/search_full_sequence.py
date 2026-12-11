@@ -7,20 +7,25 @@ import os
 import json
 import pandas
 
+from pathlib import Path
+
+from src.paths import ANALYSIS_DATA_DIR, RESULTS_DIR
 from src.main.algorithms.distance_algorithms import serna_local_similarity
 
 
-path = "../results/base_algorithm/full_sequence_search/"
+
+path: Path = RESULTS_DIR / "base_algorithm" / "full_sequence_search"
 os.makedirs(path, exist_ok=True)
 
 
-with open("../../../utils/parsed_structures/analysis/16S.json", "r") as f:
+
+with open(ANALYSIS_DATA_DIR / "16S.json", "r") as f:
     S16 = json.load(f)
 
-with open("../../../utils/parsed_structures/analysis/5S_PKF.json", "r") as f:
+with open(ANALYSIS_DATA_DIR / "5S_PKF.json", "r") as f:
     PKF = json.load(f)
 
-with open("../../../utils/parsed_structures/analysis/5S_PK.json", "r") as f:
+with open(ANALYSIS_DATA_DIR / "5S_PK.json", "r") as f:
     PK = json.load(f)
 
 
@@ -49,5 +54,5 @@ def iterate(i):
 
 
 if __name__ == "__main__":
-    pandas.DataFrame(iterate(PK.items())).to_csv(f"{path}5S_PK.csv", index=False)
-    pandas.DataFrame(iterate(PKF.items())).to_csv(f"{path}5S_PKF.csv", index=False)
+    pandas.DataFrame(iterate(PK.items())).to_csv(path / "5S_PK.csv", index=False)
+    pandas.DataFrame(iterate(PKF.items())).to_csv(path / "5S_PKF.csv", index=False)

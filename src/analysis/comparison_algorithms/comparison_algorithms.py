@@ -8,11 +8,14 @@ import json
 import os
 import pandas as pd
 
+from pathlib import Path
+
+from src.paths import ANALYSIS_DATA_DIR, RESULTS_DIR
 from src.main.algorithms.distance_algorithms import serna_edit_distance, serna_local_similarity, serna_global_similarity
 from src.main.serna_porting.structural_rebase import rebase
 
 
-path: str = "../results/base_algorithm/alg_comp/"
+path: Path = RESULTS_DIR / "base_algorithm" / "alg_comp"
 os.makedirs(path, exist_ok=True)
 
 
@@ -24,10 +27,10 @@ test_sequences: list[list[int]] = [
 ]
 
 
-with open("../../../utils/parsed_structures/analysis/5S_PKF.json", "r") as f:
+with open(ANALYSIS_DATA_DIR / "5S_PKF.json", "r") as f:
     PKF = json.load(f)
 
-with open("../../../utils/parsed_structures/analysis/5S_PK.json", "r") as f:
+with open(ANALYSIS_DATA_DIR / "5S_PK.json", "r") as f:
     PK = json.load(f)
 
 
@@ -97,8 +100,8 @@ def iteration(i, sub: bool) -> list[dict[str, list[int] | float]]:
 
 
 if __name__ == "__main__":
-    pd.DataFrame(iteration(PKF.items(), False)).to_csv(f"{path}PKF_full.csv", index=False)
-    pd.DataFrame(iteration(PKF.items(), True)).to_csv(f"{path}PKF_divided.csv", index=False)
+    pd.DataFrame(iteration(PKF.items(), False)).to_csv(path / "PKF_full.csv", index=False)
+    pd.DataFrame(iteration(PKF.items(), True)).to_csv(path / "PKF_divided.csv", index=False)
 
-    pd.DataFrame(iteration(PK.items(), False)).to_csv(f"{path}PK_full.csv", index=False)
-    pd.DataFrame(iteration(PK.items(), True)).to_csv(f"{path}PK_divided.csv", index=False)
+    pd.DataFrame(iteration(PK.items(), False)).to_csv(path / "PK_full.csv", index=False)
+    pd.DataFrame(iteration(PK.items(), True)).to_csv(path / "PK_divided.csv", index=False)
