@@ -7,7 +7,9 @@ import json
 import os
 
 from collections import Counter
+from pathlib import Path
 
+from src.paths import UTILS_DIR, PARSED_DIR
 from src.main.serna_porting.structural_sequence import (RNASecondaryStructure, parse_connection_table,
                                                         parse_dotbracket, build_structural_sequence)
 
@@ -15,8 +17,8 @@ from src.main.serna_porting.structural_sequence import (RNASecondaryStructure, p
 analysis: bool = False
 
 # Paths
-folder_path: str = "../../utils"
-results_path: str = "../../utils/parsed_structures"
+folder_path: Path = UTILS_DIR
+results_path: Path = PARSED_DIR
 
 # Structure Types
 struct_name: list[str] = [

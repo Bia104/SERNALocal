@@ -16,6 +16,7 @@ import pandas as pd
 from collections.abc import Callable
 from typing import Any
 
+from src.paths import ANALYSIS_DATA_DIR
 from src.main.algorithms.normalized_algorithm import NormalizedLocalAlignment, local_align
 from src.main.algorithms.windowed_algorithms import mobile_window_transform
 from src.main.serna_porting.structural_sequence import WeakBond, build_structural_sequence
@@ -55,7 +56,7 @@ def mean(values: list[float] | bool) -> float:
 
 def load_sequences(path: str) -> dict[str, list[int]]:
     """Load a JSON mapping of structure IDs to structural sequences."""
-    return json.load(open(f'../../../utils/parsed_structures/analysis/{path}.json'))
+    return json.load(open(ANALYSIS_DATA_DIR / f"{path}.json"))
 
 
 def crosses(x: Arc, y: Arc) -> bool:

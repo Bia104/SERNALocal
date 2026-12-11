@@ -15,15 +15,16 @@ import os
 import random
 import pandas as pd
 
+from src.paths import STRUCTURES_DIR, RESULTS_DIR
 from src.main.serna_porting.divide_structure import RNASecondaryStructure, divide_bonds, parse_dotbracket, dotbracket_from_bonds, build_structural_sequence
 from src.main.serna_porting.structural_rebase import rebase
 
 
-path = "results/"
+path = RESULTS_DIR
 os.makedirs(path, exist_ok=True)
 
 
-structures_path = "../../utils/structures/16S"
+structures_path = STRUCTURES_DIR
 limit = 20
 
 
