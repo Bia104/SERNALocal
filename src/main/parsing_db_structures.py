@@ -64,8 +64,12 @@ def parse_cores(mol: str = struct_name[0]) -> None:
         data: dict[str, list[int]] = {}
 
     if mol not in data:
-        data[mol] = avg
 
+        if not avg:
+            print(f"Could not find average core for {mol}, skipping")
+            return
+
+        data[mol] = avg
         with open(json_path, "w") as file:
             json.dump(data, file, indent=4)
 
@@ -86,10 +90,6 @@ def transform_db_folder(parse_path: Path, mol: str) -> None:
 
     for f in os.listdir(parse_path):
         ext.append(f.split(".")[-1])
-
-        if ext[-1] == "gitkeep":
-            ext.pop()
-            continue
 
         try:
             filepath: Path = parse_path / f
@@ -154,28 +154,29 @@ def find_average_core(path: Path, mol: str) -> list[int]:
     Also parses all of `mol`'s core structures and saves them in `results_path/<mol>.core.json`.
     """
 
-    structures: dict[str, str] = {}
+    structures: dict[str, list[str]] = {}
 
     for f in os.listdir(path / mol):
-
-        if f.endswith(".gitkeep"):
-            continue
 
         try:
             filepath: Path = path / mol / f
 
             with open(filepath, "r") as file:
-                content: list[str] = file.read().strip()
+                content: list[str] = file.read().strip().splitlines()
                 structures[f] = content
 
         except Exception as e:
             print(f"Error processing {f}: {e}")
 
-    avg: str = Counter(structures.items()).most_common(1)[0][0]
+    if not structures:
+        print(f"No core structures found for {mol}")
+        return []
+
+    avg: str = Counter(lines[-1] for lines in structures.values()).most_common(1)[0][0]
 
     transform_db_structures(structures, f"{mol}.core", ["db"] * len(structures))
 
-    return transform_single(avg[1], ".db")
+    return transform_single([avg], ".db")
 
 
 

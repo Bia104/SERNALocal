@@ -99,7 +99,7 @@ def run_planted(background: str, trials: int) -> pd.DataFrame:
     df = pd.DataFrame(rows)
     df.to_csv(results_path / f"planted_{background}.csv",index=False)
 
-    summarize(df,['bg','kind','size']).to_csv(results_path / "summaries" /" planted_{background}_summary.csv",index=False)
+    summarize(df,['bg','kind','size']).to_csv(results_path / "summaries" / f"planted_{background}_summary.csv",index=False)
     return df
 
 
