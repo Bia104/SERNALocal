@@ -9,7 +9,7 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from src.paths import UTILS_DIR, PARSED_DIR
+from src.paths import UTILS_DIR, PARSED_DIR, ANALYSIS_DATA_DIR, CORES_DIR
 from src.main.serna_porting.structural_sequence import (RNASecondaryStructure, parse_connection_table,
                                                         parse_dotbracket, build_structural_sequence)
 
@@ -19,6 +19,11 @@ analysis: bool = False
 # Paths
 folder_path: Path = UTILS_DIR
 results_path: Path = PARSED_DIR
+analysis_results_path: Path = ANALYSIS_DATA_DIR
+cores_path: Path = CORES_DIR
+
+os.makedirs(analysis_results_path, exist_ok=True)
+os.makedirs(cores_path, exist_ok=True)
 
 # Structure Types
 struct_name: list[str] = [
@@ -37,9 +42,6 @@ def parse(mol: str = struct_name[0]) -> None:
     parsing all the `mol` folder into SERNA notation.
     """
 
-    if not os.path.exists(results_path):
-        os.makedirs(results_path)
-
     transform_db_folder(folder_path / "structures" / mol, mol)
 
 
@@ -48,13 +50,10 @@ def parse_cores(mol: str = struct_name[0]) -> None:
     """
     Compute all of `mol`'s core structures and saves them.
     Also find its average core structure and record it in the shared `avg_cores.json`, keyed by `mol`.
-    A no-op if `mol` is already present in that file.
+    New core files are parsed on each run. An existing family reference is preserved.
     """
-
-    path: Path = folder_path / "cores"
-    json_path: Path = path / "avg_cores.json"
-
-    avg: list[int] = find_average_core(path, mol)
+    json_path: Path = cores_path / "avg_cores.json"
+    os.makedirs(cores_path / mol, exist_ok=True)
 
     if os.path.exists(json_path):
         with open(json_path, "r") as file:
@@ -62,6 +61,8 @@ def parse_cores(mol: str = struct_name[0]) -> None:
 
     else:
         data: dict[str, list[int]] = {}
+
+    avg: list[int] = find_average_core(cores_path, mol, mol in data)
 
     if mol not in data:
 
@@ -72,6 +73,8 @@ def parse_cores(mol: str = struct_name[0]) -> None:
         data[mol] = avg
         with open(json_path, "w") as file:
             json.dump(data, file, indent=4)
+
+    print(f"Average core for {mol} is {data[mol]}")
 
 
 
@@ -89,14 +92,19 @@ def transform_db_folder(parse_path: Path, mol: str) -> None:
     ext: list[str] = []
 
     for f in os.listdir(parse_path):
-        ext.append(f.split(".")[-1])
+
+        if not f.endswith((".db", ".ct")):
+            continue
 
         try:
             filepath: Path = parse_path / f
 
             with open(filepath, "r") as file:
                 content: list[str] = file.read().strip().splitlines()
-                structures[f] = content
+
+                if content:
+                    structures[f] = content
+                    ext.append(f.split(".")[-1])
 
         except Exception as e:
             print(f"Error processing {f}: {e}")
@@ -112,8 +120,7 @@ def transform_db_structures(structures: dict[str, list[str]], mol: str, ext: lis
     into the `results_path/analysis/<mol>.json` file instead.
     """
 
-    analyzed_path: Path = results_path / f"{mol}.json" if not analysis else results_path / "analysis" / f"{mol}.json"
-
+    analyzed_path: Path = results_path / f"{mol}.json" if not analysis else analysis_results_path / f"{mol}.json"
     results: dict[str, list[int]] = json.load(open(analyzed_path)) if os.path.exists(analyzed_path) else {}
 
     for e, (name, structure) in enumerate(structures.items()):
@@ -148,35 +155,46 @@ def transform_single(structure: list[str], e: str) -> list[int]:
 
 
 
-def find_average_core(path: Path, mol: str) -> list[int]:
+def find_average_core(path: Path, mol: str, avg_found: bool) -> list[int]:
     """
     Find the average core structure of `mol` and return it as a structural sequence.
     Also parses all of `mol`'s core structures and saves them in `results_path/<mol>.core.json`.
     """
 
-    structures: dict[str, list[str]] = {}
+    parsing_structures: dict[str, list[str]] = {}
+    avg_structures: list[str] = []
+
+    current_structures_path: Path = results_path / f"{mol}.core.json" if not analysis else analysis_results_path / f"{mol}.core.json"
+    current_structures: dict[str, list[int]] = json.load(open(current_structures_path)) if os.path.exists(current_structures_path) else {}
 
     for f in os.listdir(path / mol):
 
         try:
             filepath: Path = path / mol / f
 
-            with open(filepath, "r") as file:
+            with (open(filepath, "r") as file):
                 content: list[str] = file.read().strip().splitlines()
-                structures[f] = content
+
+                if content:
+                    avg_structures.append(content[-1])
+
+                    if f not in current_structures:
+                        parsing_structures[f] = content
 
         except Exception as e:
             print(f"Error processing {f}: {e}")
 
-    if not structures:
+    if not avg_structures:
         print(f"No core structures found for {mol}")
         return []
 
-    avg: str = Counter(lines[-1] for lines in structures.values()).most_common(1)[0][0]
+    transform_db_structures(parsing_structures, f"{mol}.core", ["db"] * len(parsing_structures))
 
-    transform_db_structures(structures, f"{mol}.core", ["db"] * len(structures))
+    if not avg_found:
+        avg: str = Counter(avg_structures).most_common(1)[0][0]
+        return transform_single([avg], "db")
 
-    return transform_single([avg], ".db")
+    return []
 
 
 
