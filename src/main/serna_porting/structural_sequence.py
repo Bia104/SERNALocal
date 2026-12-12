@@ -302,11 +302,15 @@ def parse_dotbracket(db: str, sequence: Optional[str] = None) -> RNASecondaryStr
 
 def parse_connection_table(lines: list[str]) -> RNASecondaryStructure:
     # Find first index
-    start_index = 0
+    start_index: int | None = None
+
     for i, line in enumerate(lines):
-        if len(line.split()) > 5 and line.split()[0].isdigit():
-            start_index = i + 1
+        if len(line.split()) > 5 and line.split()[0] == "1" and line.split()[1].isalpha() and line.split()[2] == "0" and line.split()[3] == "2":
+            start_index = i
             break
+
+    if start_index is None:
+        raise RNAInputFileParserException("Could not find start of connection table in input lines")
 
     # Read valid lines
     df = pd.read_csv(StringIO('\n'.join(lines)), sep=r'\s+', skiprows=start_index, header=None,
